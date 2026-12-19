@@ -189,7 +189,7 @@ function reveal(){
  scene.className='sealed';place(i);actor.src=movies[i];actor.style.animation="none";void actor.offsetWidth;actor.style.animation="";title.textContent=cast[i][0];dialog.textContent=cast[i][1];
  },2620);
  setTimeout(()=>{scene.className='opening';sound(true)},2910);
- setTimeout(()=>{scene.className='shown';remember(i);again.hidden=false;byId("record").hidden=false;saveImg.hidden=false;shareBtn.hidden=false},3850);
+ setTimeout(()=>{scene.className='shown';refreshActions();remember(i);again.hidden=false;byId("record").hidden=false;saveImg.hidden=false;shareBtn.hidden=false},3850);
 }
 again.onclick=()=>{book.hidden=false;recipe.fill(null);afterglow=selected=null;scene.hidden=true;actor.removeAttribute('src');tips.hidden=false;saveImg.hidden=true;shareBtn.hidden=true;currentEnding=-1;render()};
 function panel(x,y,w,h,r,a,b,edge){
@@ -526,8 +526,11 @@ async function shareCard(){
 // 赞赏作者（§3.18，客户端 9.53.3+）
 async function rewardAuthor(){
  const miniTool=await getMiniToolForClient(9533,["rewardAuthor"]);
- if(!miniTool)return false;
- try{await miniTool.rewardAuthor();return true;}catch(e){return false;}
+ if(!miniTool){announce("当前版本暂不支持赞赏");return false;}
+ try{await miniTool.rewardAuthor();return true;}catch(e){
+  if(!/cancel|取消/i.test(String(e?.errMsg||e?.message||e)))announce("暂时无法打开赞赏，请稍后再试");
+  return false;
+ }
 }
 
 // 结局纪念卡：合成一张含角色最终帧 + 名字 + 台词的竖图
@@ -567,17 +570,17 @@ shareBtn.addEventListener("click",async function(){
  if(!ok)announce("分享失败，请在小红书 App 内使用");
 });
 rewardBtn.addEventListener("click",async function(){
- const ok=await rewardAuthor();
- if(!ok)announce("当前环境暂不支持赞赏");
+ if(rewardBtn.disabled)return;
+ rewardBtn.disabled=true;
+ try{await rewardAuthor();}finally{rewardBtn.disabled=false;}
 });
 followBtn.addEventListener("click",function(){
  announce("点右上角「···」菜单，即可关注作者");
 });
 
-// 能力检测：仅在小红书容器内且版本满足时显示对应入口
-// 能力入口常驻显示；点击时由各封装函数自行判断环境并降级提示
-(function initXhsCapabilities(){
- rewardBtn.hidden=false;
- followBtn.hidden=false;
-})();
-
+// 仅在结局页提供作者入口。关注沿用小红书菜单引导。
+async function refreshActions(){
+ followBtn.hidden=!window.xhs?.miniTool;
+ rewardBtn.hidden=true;
+ rewardBtn.hidden=!(await getMiniToolForClient(9533,["rewardAuthor"]));
+}
