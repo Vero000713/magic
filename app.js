@@ -151,7 +151,7 @@ function remember(i){
 function browse(){
  if(dragged||animation||stir||(!scene.hidden&&!scene.classList.contains('shown')))return;
  help.hidden=true;
- album.hidden=false;
+ stopLine();album.hidden=false;
  grid.replaceChildren();
  const count=order.filter(i=>found[i]).length;
  byId('count').textContent=count+' / 20';
@@ -195,6 +195,7 @@ async function prepareActor(k){
  if(actor.decode)await actor.decode().catch(()=>{});
 }
 async function reveal(){
+ stopLine();
  const i=result();
  currentEnding=i;
  book.hidden=true;byId('record').hidden=true;tips.hidden=true;again.hidden=true;saveImg.hidden=true;shareBtn.hidden=true;
@@ -203,6 +204,7 @@ async function reveal(){
  load(movies[i]);
  await prepareActor(5);
  scene.className='drink';scene.hidden=false;
+ sayLine(5,dialog.textContent,'sip');
  await waitMotion(actor,'sip',1980);
  const door=scene.querySelector('#doors i');
  scene.classList.add('sealed');
@@ -212,10 +214,10 @@ async function reveal(){
  await pause(180);
  scene.className='opening';sound(true);
  await waitMotion(door,'transform',920);
- scene.className='shown';refreshActions();remember(i);
+ scene.className='shown';sayLine(i,cast[i][1],'ending');refreshActions();remember(i);
  again.hidden=false;byId("record").hidden=false;saveImg.hidden=false;shareBtn.hidden=false;
 }
-again.onclick=()=>{book.hidden=false;recipe.fill(null);afterglow=selected=null;scene.hidden=true;actor.removeAttribute('src');tips.hidden=false;saveImg.hidden=true;shareBtn.hidden=true;currentEnding=-1;render()};
+again.onclick=()=>{stopLine();book.hidden=false;recipe.fill(null);afterglow=selected=null;scene.hidden=true;actor.removeAttribute('src');tips.hidden=false;saveImg.hidden=true;shareBtn.hidden=true;currentEnding=-1;render()};
 function panel(x,y,w,h,r,a,b,edge){
  round(x,y,w,h,r);const grad=ctx.createLinearGradient(0,y,0,y+h);grad.addColorStop(0,a);grad.addColorStop(1,b);ctx.fillStyle=grad;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=edge;ctx.stroke();
 }
@@ -327,6 +329,68 @@ function stream(item,t){
 let audio,muted=false;
 const music=document.getElementById('music'),toggle=document.getElementById('toggle');
 music.volume=.45;
+// Each cast index has a preferred voice family, pitch and speaking rate.
+const delivery=[
+ ['f',1.08,.88],['m',.85,.94],['f',1.14,1.04],['f',.91,1.03],
+ ['f',1.12,.91],['f',.82,1.05],['f',1.04,.99],['f',.95,.90],
+ ['f',1,1.09],['f',1.2,1.14],['f',1.08,.96],['f',.96,1.09],
+ ['f',1.1,1.16],['m',1.05,.98],['f',.79,.83],['f',1.39,.98],
+ ['f',1.13,.94],['m',.78,1.04],['m',1.29,1.15],['m',.7,.85],['f',1.31,1.12]
+];
+let synth=null,activeLine=null;
+try{synth=window.speechSynthesis;synth?.getVoices()}catch{}
+function endLine(entry){
+ if(!entry||entry!==activeLine)return;
+ clearTimeout(entry.timer);
+ activeLine=null;
+ music.volume=.45;
+ dialog.removeAttribute('data-speaking');
+}
+function stopLine(kind){
+ if(!activeLine||(kind&&activeLine.kind!==kind))return;
+ endLine(activeLine);
+ try{synth.cancel()}catch{}
+}
+function sayLine(index,text,kind,manual=false){
+ if(muted){if(manual)announce('请先开启左上角声音');return}
+ if(document.hidden)return;
+ stopLine();
+ const unavailable=()=>{if(manual)announce('当前环境无法播放中文语音')};
+ try{
+  if(!synth||!window.SpeechSynthesisUtterance)return unavailable();
+  const voices=synth.getVoices();
+  const chinese=voices.filter(v=>/^(zh|cmn)([-_]|$)/i.test(v.lang)&&!/(HK|yue|粤语)/i.test(v.lang));
+  if(voices.length&&!chinese.length)return unavailable();
+  const [family,pitch,rate]=delivery[index];
+  const male=/Yunxi|Yunyang|Yunjian|Kangkang|Yunfeng|Li.Mu|云希|云扬|康康/i;
+  const female=/Xiao|Huihui|Tingting|Meijia|Hanhan|晓|婷婷|慧慧/i;
+  const pref=family==='m'?male:female;
+  const score=v=>(pref.test(v.name)?8:0)+(/CN/i.test(v.lang)?4:0)+(v.localService?2:0);
+  const voice=chinese.sort((a,b)=>score(b)-score(a))[0];
+  const u=new window.SpeechSynthesisUtterance(text);
+  if(voice)u.voice=voice;
+  u.lang=voice?.lang||'zh-CN';u.pitch=pitch;u.rate=rate;u.volume=1;
+  const entry=activeLine={kind,u};
+  u.onstart=()=>{
+   if(activeLine!==entry)return;
+   music.volume=.14;
+   if(kind==='ending')dialog.dataset.speaking='true';
+  };
+  u.onend=()=>endLine(entry);
+  u.onerror=()=>{if(activeLine===entry){endLine(entry);unavailable()}};
+  entry.timer=setTimeout(()=>{if(activeLine===entry){stopLine();unavailable()}},9500);
+  synth.speak(u);
+ }catch{stopLine();unavailable()}
+}
+function replayLine(){
+ if(currentEnding>=0&&scene.classList.contains('shown')&&album.hidden)
+  sayLine(currentEnding,cast[currentEnding][1],'ending',true);
+}
+dialog.onclick=replayLine;
+dialog.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();replayLine()}};
+window.addEventListener('pagehide',()=>stopLine());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLine()});
+
 const home=byId('home'),frameEl=byId('frame');
 function enterWorkshop(){
  home.hidden=true;
@@ -374,7 +438,7 @@ toggle.onclick=()=>{
  blocked=false;
  try{localStorage.setItem(muteKey,muted?'1':'0')}catch{}
  syncMusic();
- if(muted){music.pause();audio?.suspend?.()}else unlockSound();
+ if(muted){stopLine();music.pause();audio?.suspend?.()}else unlockSound();
 };
 function firstSound(e){
  if(!toggle.contains(e.target))unlockSound();
@@ -718,13 +782,15 @@ nag.id='nag';nag.hidden=true;canvas.after(nag);
 const remarks=['怎么还没配完？磨磨蹭蹭的！','唉……药都快熬干了！','可别把我变成妖怪！','挑仔细点，我就这一张脸！','你倒是快点呀，急死我了！'];
 let line=0,nagTimer;
 function deferNag(ms=5000){
- clearTimeout(nagTimer);nag.hidden=true;nagTimer=setTimeout(promptGranny,ms);
+ stopLine("nag");clearTimeout(nagTimer);nag.hidden=true;nagTimer=setTimeout(promptGranny,ms);
 }
 function promptGranny(){
  if(!inShop()||!help.hidden||dragged||animation||stir||recipe.every(Boolean)){deferNag();return}
  nag.textContent=remarks[line++%remarks.length];nag.hidden=false;
- nagTimer=setTimeout(()=>deferNag(6500),2700);
+ sayLine(5,nag.textContent,"nag");
+ nagTimer=setTimeout(()=>deferNag(6500),4100);
 }
 window.addEventListener('pointerdown',()=>deferNag(),true);
 document.addEventListener('visibilitychange',()=>deferNag());
 deferNag();
+
