@@ -178,18 +178,42 @@ function place(k){
  byId('portrait').style.top=top+'%';
  byId('shade').style.width=width+'%';
 }
-function reveal(){
+const pause=ms=>new Promise(done=>setTimeout(done,ms));
+async function waitMotion(el,name,ms){
+ if(!el.getAnimations)return pause(ms);
+ const motion=el.getAnimations().find(a=>a.animationName===name||a.transitionProperty===name);
+ if(!motion)return pause(ms);
+ await motion.finished.catch(()=>pause(ms));
+}
+function setTitle(label){
+ title.dataset.size=Math.min(6,label.length);
+ title.textContent=label;
+}
+async function prepareActor(k){
+ place(k);
+ actor.src=movies[k];
+ if(actor.decode)await actor.decode().catch(()=>{});
+}
+async function reveal(){
  const i=result();
  currentEnding=i;
- book.hidden=true;byId('record').hidden=true;scene.hidden=false;tips.hidden=true;again.hidden=true;saveImg.hidden=true;shareBtn.hidden=true;
- place(5);actor.src=movies[5];actor.style.animation="none";void actor.offsetWidth;actor.style.animation="";title.textContent='试一口';dialog.textContent='可别又把我变成妖怪……';
- scene.className='drink';
- setTimeout(()=>scene.className='drink sealed',1990);
- setTimeout(()=>{
- scene.className='sealed';place(i);actor.src=movies[i];actor.style.animation="none";void actor.offsetWidth;actor.style.animation="";title.textContent=cast[i][0];dialog.textContent=cast[i][1];
- },2620);
- setTimeout(()=>{scene.className='opening';sound(true)},2910);
- setTimeout(()=>{scene.className='shown';refreshActions();remember(i);again.hidden=false;byId("record").hidden=false;saveImg.hidden=false;shareBtn.hidden=false},3850);
+ book.hidden=true;byId('record').hidden=true;tips.hidden=true;again.hidden=true;saveImg.hidden=true;shareBtn.hidden=true;
+ scene.className='loading';
+ setTitle('试一口');dialog.textContent='可别又把我变成妖怪……';
+ load(movies[i]);
+ await prepareActor(5);
+ scene.className='drink';scene.hidden=false;
+ await waitMotion(actor,'sip',1980);
+ const door=scene.querySelector('#doors i');
+ scene.classList.add('sealed');
+ await waitMotion(door,'transform',540);
+ await prepareActor(i);
+ setTitle(cast[i][0]);dialog.textContent=cast[i][1];
+ await pause(180);
+ scene.className='opening';sound(true);
+ await waitMotion(door,'transform',920);
+ scene.className='shown';refreshActions();remember(i);
+ again.hidden=false;byId("record").hidden=false;saveImg.hidden=false;shareBtn.hidden=false;
 }
 again.onclick=()=>{book.hidden=false;recipe.fill(null);afterglow=selected=null;scene.hidden=true;actor.removeAttribute('src');tips.hidden=false;saveImg.hidden=true;shareBtn.hidden=true;currentEnding=-1;render()};
 function panel(x,y,w,h,r,a,b,edge){
@@ -427,7 +451,7 @@ function hitTest(x,y){
 }
 canvas.addEventListener('pointerdown',e=>{
  help.hidden=true;tips.setAttribute('aria-expanded','false');
- if(!album.hidden||!scene.hidden||stir||dragged||e.pointerType==='mouse'&&e.button!==0)return;
+ if(scene.className==='loading'||!album.hidden||!scene.hidden||stir||dragged||e.pointerType==='mouse'&&e.button!==0)return;
  if(animation)return;
  // The previous pour has committed, so a new grab can interrupt the return.
  if(animation?.landed)animation=null;
