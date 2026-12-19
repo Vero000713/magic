@@ -655,3 +655,76 @@ async function refreshActions(){
  rewardBtn.hidden=true;
  rewardBtn.hidden=!(await getMiniToolForClient(9533,["rewardAuthor"]));
 }
+
+// Two small transparent canvases keep idle animation separate from the shelves.
+function effectLayer(width,height,top,left){
+ const el=document.createElement('canvas');
+ el.width=width;el.height=height;el.setAttribute('aria-hidden','true');
+ el.style.cssText='position:absolute;pointer-events:none;left:'+left/8+'%;top:'+top/15.4+'%;width:'+width/8+'%;height:'+height/15.4+'%';
+ canvas.after(el);
+ return el.getContext('2d');
+}
+const lamps=effectLayer(800,236,0,0),flames=effectLayer(480,100,1021,160);
+function lantern(x,top,w,h,angle){
+ const c=lamps;
+ c.save();c.scale(800/1024,.86);c.translate(x,top);
+ const shape=new Path2D('M-21 -10 H21 V3 Q49 7 49 30 V72 Q49 91 21 96 V115 H-21 V96 Q-49 91 -49 72 V30 Q-49 7 -21 3Z');
+ c.scale(w/100,h/125);
+ c.fillStyle='#441911';c.fill(shape);c.fillRect(-10,108,20,90);
+ c.rotate(angle);
+ c.save();c.clip(shape);c.drawImage(wood,x-w/2,top-h*.08,w,h,-50,-10,100,125);c.restore();
+ c.fillStyle='#ef9519';c.fillRect(-2,108,4,19);
+ c.fillStyle='#cc300e';c.beginPath();c.moveTo(-6,127);c.lineTo(6,127);c.lineTo(11,190);c.lineTo(-11,190);c.fill();
+ for(let j=-2;j<=2;j++){c.strokeStyle='#ff7434';c.beginPath();c.moveTo(j*2,128);c.lineTo(j*4,188);c.stroke()}
+ c.fillStyle='#ffc34c';c.fillRect(-7,129,14,4);
+ const glow=c.createRadialGradient(0,54,4,0,54,93);
+ glow.addColorStop(0,'#fff4a561');glow.addColorStop(1,'#ff620000');
+ c.fillStyle=glow;c.fillRect(-97,-40,194,194);c.restore();
+}
+function hearth(t){
+ const c=flames;
+ c.clearRect(0,0,480,100);
+ c.save();c.globalCompositeOperation='lighter';
+ const light=c.createRadialGradient(240,98,0,240,98,164);
+ light.addColorStop(0,'rgba(255,100,0,'+(.24+.05*Math.sin(t*8))+')');light.addColorStop(1,'#ff450000');
+ c.fillStyle=light;c.fillRect(0,0,480,100);
+ const fire=c.createLinearGradient(0,100,0,48);
+ fire.addColorStop(0,'#ffcc49b8');fire.addColorStop(.45,'#ff65008c');fire.addColorStop(1,'#ff420000');
+ c.fillStyle=fire;
+ for(let j=0;j<17;j++){
+  const x=102+j*17,p=t*6+j*4,h=30+10*Math.sin(p)+9*Math.sin(p*1.68),d=9*Math.sin(p*.73);
+  c.beginPath();c.moveTo(x-11,101);c.bezierCurveTo(x-17,91,x+d,90,x+d,100-h);
+  c.bezierCurveTo(x+d+5,99-h*.48,x+19,88,x+11,101);c.fill();
+ }
+ for(let j=0;j<7;j++){
+  const u=(t*.65+j*.73)%1;c.fillStyle='rgba(255,180,58,'+(1-u)+')';
+  c.beginPath();c.arc(113+j*41+7*Math.sin(t*3+j),96-80*u,2-u,0,7);c.fill();
+ }
+ c.restore();
+}
+function inShop(){return home.hidden&&scene.hidden&&album.hidden&&!document.hidden&&scene.className!=='loading'}
+function ambience(){
+ if(!inShop()||!ready(wood)){setTimeout(ambience,450);return}
+ const t=performance.now()/1000;
+ lamps.clearRect(0,0,800,236);
+ lantern(201,76,76,103,.058*Math.sin(t*1.65));
+ lantern(849,38,100,125,.062*Math.sin(t*1.39+1.3));
+ hearth(t);
+ setTimeout(ambience,50);
+}
+if(!reducedMotion)ambience();
+const nag=document.createElement('div');
+nag.id='nag';nag.hidden=true;canvas.after(nag);
+const remarks=['怎么还没配完？磨磨蹭蹭的！','唉……药都快熬干了！','可别把我变成妖怪！','挑仔细点，我就这一张脸！','你倒是快点呀，急死我了！'];
+let line=0,nagTimer;
+function deferNag(ms=5000){
+ clearTimeout(nagTimer);nag.hidden=true;nagTimer=setTimeout(promptGranny,ms);
+}
+function promptGranny(){
+ if(!inShop()||!help.hidden||dragged||animation||stir||recipe.every(Boolean)){deferNag();return}
+ nag.textContent=remarks[line++%remarks.length];nag.hidden=false;
+ nagTimer=setTimeout(()=>deferNag(6500),2700);
+}
+window.addEventListener('pointerdown',()=>deferNag(),true);
+document.addEventListener('visibilitychange',()=>deferNag());
+deferNag();
