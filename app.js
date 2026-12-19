@@ -327,15 +327,32 @@ function stream(item,t){
 let audio,muted=false;
 const music=document.getElementById('music'),toggle=document.getElementById('toggle');
 music.volume=.45;
+const home=byId('home'),frameEl=byId('frame');
+function enterWorkshop(){
+ home.hidden=true;
+ frameEl.classList.remove('landing');
+ for(const el of [tips,book,canvas])el.inert=false;
+}
+for(const el of [tips,book,canvas])el.inert=true;
+byId('homeBook').onclick=browse;
+byId('begin').onclick=()=>{
+ if(home.classList.contains('leaving'))return;
+ unlockSound();
+ home.classList.add('leaving');
+ home.inert=true;
+ if(reducedMotion)enterWorkshop();
+ else setTimeout(enterWorkshop,330);
+};
+toggle.setAttribute('aria-pressed',String(!muted));
 function unlockSound(){
  if(muted)return;
  try{if(music.paused)music.play().catch(()=>{});audio ||= new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch{}
 }
 toggle.onclick=()=>{
- muted=!muted;toggle.textContent=muted?'×':'♫';toggle.setAttribute('aria-label',muted?'开启声音':'关闭声音');
+ muted=!muted;toggle.setAttribute("aria-pressed",String(!muted));toggle.textContent=muted?'×':'♫';toggle.setAttribute('aria-label',muted?'开启声音':'关闭声音');
  if(muted){music.pause();audio?.suspend?.()}else unlockSound();
 };
-window.addEventListener('pointerdown',e=>{if(!toggle.contains?.(e.target))unlockSound()});
+window.addEventListener('pointerdown',e=>{if(!toggle.contains?.(e.target)&&!home.contains(e.target))unlockSound()});
 let resumeSong=false;
 window.addEventListener('pagehide',()=>music.pause());
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden){resumeSong=!music.paused;music.pause()}else if(resumeSong)unlockSound()});
@@ -451,7 +468,7 @@ function hitTest(x,y){
 }
 canvas.addEventListener('pointerdown',e=>{
  help.hidden=true;tips.setAttribute('aria-expanded','false');
- if(scene.className==='loading'||!album.hidden||!scene.hidden||stir||dragged||e.pointerType==='mouse'&&e.button!==0)return;
+ if(!home.hidden||scene.className==='loading'||!album.hidden||!scene.hidden||stir||dragged||e.pointerType==='mouse'&&e.button!==0)return;
  if(animation)return;
  // The previous pour has committed, so a new grab can interrupt the return.
  if(animation?.landed)animation=null;
