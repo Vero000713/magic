@@ -329,58 +329,42 @@ function stream(item,t){
 let audio,muted=false;
 const music=document.getElementById('music'),toggle=document.getElementById('toggle');
 music.volume=.45;
-// Each cast index has a preferred voice family, pitch and speaking rate.
-const delivery=[
- ['f',1.08,.88],['m',.85,.94],['f',1.14,1.04],['f',.91,1.03],
- ['f',1.12,.91],['f',.82,1.05],['f',1.04,.99],['f',.95,.90],
- ['f',1,1.09],['f',1.2,1.14],['f',1.08,.96],['f',.96,1.09],
- ['f',1.1,1.16],['m',1.05,.98],['f',.79,.83],['f',1.39,.98],
- ['f',1.13,.94],['m',.78,1.04],['m',1.29,1.15],['m',.7,.85],['f',1.31,1.12]
-];
-let synth=null,activeLine=null;
-try{synth=window.speechSynthesis;synth?.getVoices()}catch{}
-function endLine(entry){
- if(!entry||entry!==activeLine)return;
- clearTimeout(entry.timer);
- activeLine=null;
- music.volume=.45;
- dialog.removeAttribute('data-speaking');
-}
+// Local Chinese voice tracks 0–20 match cast indices. Tracks 21–25 are idle remarks.
+const player=new Audio();
+player.preload='auto';
+player.src='./assets/voice/5.mp3';
+let activeLine=null;
 function stopLine(kind){
  if(!activeLine||(kind&&activeLine.kind!==kind))return;
- endLine(activeLine);
- try{synth.cancel()}catch{}
+ const entry=activeLine;
+ activeLine=null;
+ clearTimeout(entry.timer);
+ player.onplaying=player.onended=player.onerror=null;
+ player.pause();
+ music.volume=.45;
+ dialog.removeAttribute('data-speaking');
 }
 function sayLine(index,text,kind,manual=false){
  if(muted){if(manual)announce('请先开启左上角声音');return}
  if(document.hidden)return;
+ const id=kind==='nag'?21+remarks.indexOf(text):index;
+ if(kind==='nag'&&id<21)return;
  stopLine();
- const unavailable=()=>{if(manual)announce('当前环境无法播放中文语音')};
+ const entry=activeLine={kind};
+ const finish=()=>{if(activeLine===entry)stopLine()};
+ const fail=()=>{if(activeLine!==entry)return;finish();if(manual)announce('语音未能播放，请再试一次')};
  try{
-  if(!synth||!window.SpeechSynthesisUtterance)return unavailable();
-  const voices=synth.getVoices();
-  const chinese=voices.filter(v=>/^(zh|cmn)([-_]|$)/i.test(v.lang)&&!/(HK|yue|粤语)/i.test(v.lang));
-  if(voices.length&&!chinese.length)return unavailable();
-  const [family,pitch,rate]=delivery[index];
-  const male=/Yunxi|Yunyang|Yunjian|Kangkang|Yunfeng|Li.Mu|云希|云扬|康康/i;
-  const female=/Xiao|Huihui|Tingting|Meijia|Hanhan|晓|婷婷|慧慧/i;
-  const pref=family==='m'?male:female;
-  const score=v=>(pref.test(v.name)?8:0)+(/CN/i.test(v.lang)?4:0)+(v.localService?2:0);
-  const voice=chinese.sort((a,b)=>score(b)-score(a))[0];
-  const u=new window.SpeechSynthesisUtterance(text);
-  if(voice)u.voice=voice;
-  u.lang=voice?.lang||'zh-CN';u.pitch=pitch;u.rate=rate;u.volume=1;
-  const entry=activeLine={kind,u};
-  u.onstart=()=>{
+  player.src='./assets/voice/'+id+'.mp3';
+  player.onplaying=()=>{
    if(activeLine!==entry)return;
-   music.volume=.14;
+   music.volume=.13;
    if(kind==='ending')dialog.dataset.speaking='true';
   };
-  u.onend=()=>endLine(entry);
-  u.onerror=()=>{if(activeLine===entry){endLine(entry);unavailable()}};
-  entry.timer=setTimeout(()=>{if(activeLine===entry){stopLine();unavailable()}},9500);
-  synth.speak(u);
- }catch{stopLine();unavailable()}
+  player.onended=finish;
+  player.onerror=fail;
+  entry.timer=setTimeout(finish,8000);
+  player.play()?.catch(fail);
+ }catch{fail()}
 }
 function replayLine(){
  if(currentEnding>=0&&scene.classList.contains('shown')&&album.hidden)
