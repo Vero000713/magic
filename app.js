@@ -343,19 +343,49 @@ byId('begin').onclick=()=>{
  if(reducedMotion)enterWorkshop();
  else setTimeout(enterWorkshop,330);
 };
-toggle.setAttribute('aria-pressed',String(!muted));
+const muteKey='zhaoye.muted';
+try{muted=localStorage.getItem(muteKey)==='1'}catch{}
+let blocked=false;
+function syncMusic(){
+ const on=!muted&&!blocked;
+ toggle.setAttribute('aria-pressed',String(on));
+ toggle.setAttribute('aria-label',on?'关闭声音':'开启声音');
+ toggle.textContent=on?'♫':'×';
+}
+function playMusic(){
+ if(muted||document.hidden||!music.paused)return;
+ try{
+  const playing=music.play();
+  playing?.then(()=>{blocked=false;syncMusic()}).catch(err=>{
+   if(err.name==='NotAllowedError'&&music.paused&&!muted){blocked=true;syncMusic()}
+  });
+ }catch{blocked=true;syncMusic()}
+}
 function unlockSound(){
- if(muted)return;
- try{if(music.paused)music.play().catch(()=>{});audio ||= new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch{}
+ if(muted||document.hidden)return;
+ playMusic();
+ try{
+  audio ||= new (window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==='suspended')audio.resume().catch(()=>{});
+ }catch{}
 }
 toggle.onclick=()=>{
- muted=!muted;toggle.setAttribute("aria-pressed",String(!muted));toggle.textContent=muted?'×':'♫';toggle.setAttribute('aria-label',muted?'开启声音':'关闭声音');
+ muted=!(muted||blocked);
+ blocked=false;
+ try{localStorage.setItem(muteKey,muted?'1':'0')}catch{}
+ syncMusic();
  if(muted){music.pause();audio?.suspend?.()}else unlockSound();
 };
-window.addEventListener('pointerdown',e=>{if(!toggle.contains?.(e.target)&&!home.contains(e.target))unlockSound()});
-let resumeSong=false;
+function firstSound(e){
+ if(!toggle.contains(e.target))unlockSound();
+}
+window.addEventListener('pointerdown',firstSound);
+window.addEventListener('click',firstSound);
 window.addEventListener('pagehide',()=>music.pause());
-document.addEventListener?.('visibilitychange',()=>{if(document.hidden){resumeSong=!music.paused;music.pause()}else if(resumeSong)unlockSound()});
+window.addEventListener('pageshow',playMusic);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else playMusic()});
+syncMusic();
+playMusic();
 function sound(final=false){
  if(!audio||muted)return;
  const now=audio.currentTime;
