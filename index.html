@@ -74,7 +74,7 @@ header{display:none}
 #home{position:absolute;inset:0;z-index:12;background:#381812}
 #home img{display:block;width:100%;height:100%;pointer-events:none}
 #home button,#frame.landing #toggle{position:absolute;cursor:pointer;background:transparent;border:0;padding:0;color:transparent;border-radius:100px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#begin{left:7%;top:75.4%;width:86%;height:11.2%}
+#begin{position:absolute}
 #homeBook{left:14%;top:87.5%;width:72%;height:7.4%}
 #frame.landing #toggle{z-index:13;left:1%;top:.35%;width:14%;aspect-ratio:1}
 #frame.landing #toggle[aria-pressed="false"]::after{content:"";position:absolute;inset:48% 12%;background:#fff3ba;box-shadow:0 1px 3px #471506;transform:rotate(-45deg)}
@@ -82,12 +82,34 @@ header{display:none}
 #home button:focus-visible,#toggle:focus-visible{outline:2px solid #fff6cc}
 @media(prefers-reduced-motion:no-preference){#home.leaving{animation:depart .32s ease-in forwards}}
 @keyframes depart{to{opacity:0;transform:scale(1.05)}}
+/* Keep the illustrated scene above the controls. */
+#home::before{content:"";position:absolute;inset:74% 0 0;pointer-events:none;background:linear-gradient(transparent,#33100c 5%,#481913 50%,#27100e)}
+#home #begin,#home #homeBook{display:flex;align-items:center;justify-content:center;font-family:"Songti SC","STSong",serif;color:#ffebae;letter-spacing:.1em;text-shadow:0 .35cqw .55cqw #4d0d04}
+#home #begin{top:76.7%;left:13%;width:74%;height:8.7%;overflow:hidden;font-size:6.6cqw;font-weight:700;
+ background:radial-gradient(ellipse at 50% 100%,#d53714,transparent 75%),linear-gradient(#b71e0b,#850e06);
+ border:.52cqw solid #ffe393;box-shadow:0 0 0 .35cqw #ae5f1d,inset 0 0 0 .6cqw #9a390d,inset 0 0 0 .92cqw #efac47,inset 0 0 2.5cqw 1cqw #670903,0 1.3cqw 2cqw #1d0508;transition:transform .15s}
+#begin span{margin:0 4cqw;color:#ffc865;font-size:3.2cqw}
+#home #begin:active{transform:scale(.965)}
+#home #homeBook{top:86.4%;height:8%;font-size:4.8cqw;gap:2cqw}
+#homeBook svg{width:6.7cqw;height:6.7cqw;stroke:#ffd583;stroke-width:1.5;fill:#703034}
+#homeBook::before,#homeBook::after{content:"";height:1px;width:9cqw;background:linear-gradient(90deg,transparent,#dda254)}
+#homeBook::after{transform:rotate(180deg)}
+@media(prefers-reduced-motion:no-preference){
+ #begin::after{content:"";position:absolute;inset:0 auto 0 -45%;width:38%;background:linear-gradient(100deg,transparent,#ffefb957,transparent);animation:glint 4.6s infinite}
+ @keyframes glint{0%,62%{transform:translateX(0) skewX(-18deg)}94%,100%{transform:translateX(410%) skewX(-18deg)}}
+ #home::after{content:"";position:absolute;pointer-events:none;left:29%;width:42%;top:31%;height:21%;background:radial-gradient(ellipse,#ffda6466,transparent 68%);animation:gleam 3.2s ease-in-out infinite alternate}
+ @keyframes gleam{from{opacity:.12}to{opacity:.92}}
+ .mirrorSparks{position:absolute;inset:0;pointer-events:none}
+ .mirrorSparks i{position:absolute;top:var(--y);left:var(--x);width:1.6cqw;aspect-ratio:1;background:#fffbc9;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 38%);animation:firefly 4s var(--delay) ease-in-out infinite}
+ @keyframes firefly{0%,100%{opacity:0;transform:translateY(2cqw) scale(.3)}40%{opacity:1;transform:translateY(-1cqw) scale(1.25)}85%{opacity:0;transform:translateY(-6cqw) scale(.6)}}
+}
 </style></head>
 <body><main id="stage"><div id="frame" class="landing">
 <section id="home" aria-label="照夜作坊">
 <img src="./assets/home.webp" fetchpriority="high" alt="照夜作坊 · 选齐八味，帮我恢复容貌">
-<button id="begin" aria-label="开始配药">开始配药</button>
-<button id="homeBook" aria-label="变身图鉴">变身图鉴</button>
+<div class="mirrorSparks" aria-hidden="true"><i style="--x:18%;--y:31%;--delay:-0.00s"></i><i style="--x:27%;--y:40%;--delay:-0.73s"></i><i style="--x:68%;--y:33%;--delay:-1.46s"></i><i style="--x:78%;--y:42%;--delay:-2.19s"></i><i style="--x:59%;--y:48%;--delay:-2.92s"></i><i style="--x:42%;--y:38%;--delay:-3.65s"></i><i style="--x:51%;--y:28%;--delay:-4.38s"></i><i style="--x:73%;--y:21%;--delay:-5.11s"></i><i style="--x:86%;--y:12%;--delay:-5.84s"></i><i style="--x:20%;--y:14%;--delay:-6.57s"></i><i style="--x:50%;--y:56%;--delay:-7.30s"></i><i style="--x:85%;--y:66%;--delay:-8.03s"></i></div>
+<button id="begin" aria-label="开始配药"><span aria-hidden="true">✦</span>开始配药<span aria-hidden="true">✦</span></button>
+<button id="homeBook" aria-label="变身图鉴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M5 9l4 1m6 0 4-1M5 13l4 1m6 0 4-1"/></svg>变身图鉴</button>
 </section>
 <audio id="music" loop preload="auto" src="./assets/music.mp3"></audio><button id="toggle" aria-label="关闭声音">♫</button><canvas id="game" width="800" height="1540" aria-label="将货架上的材料拖到缸口，松手后自动倒入"></canvas>
 <button id="tips" aria-label="玩法提示" aria-expanded="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f4cb85" d="M32 1Q38 9 49 7Q50 14 57 15Q55 25 63 32Q55 39 57 49Q49 50 49 57Q39 55 32 63Q25 55 15 57Q14 50 7 49Q9 39 1 32Q9 25 7 15Q14 14 15 7Q25 9 32 1"/><circle cx="32" cy="32" r="25" fill="#753025" stroke="#542418" stroke-width="2"/><circle cx="32" cy="32" r="22" fill="none" stroke="#dfab64"/><path d="M24 26C24 15 42 16 40 26C39 31 32 31 32 36" fill="none" stroke="#ffe6ad" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="44" r="3" fill="#ffe6ad"/></svg></button><div id="help" hidden>拖到缸口松手，或点材料再点缸口</div><div id="notice" role="status" hidden></div>
