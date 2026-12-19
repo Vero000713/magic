@@ -103,10 +103,45 @@ header{display:none}
  .mirrorSparks i{position:absolute;top:var(--y);left:var(--x);width:1.6cqw;aspect-ratio:1;background:#fffbc9;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 38%);animation:firefly 4s var(--delay) ease-in-out infinite}
  @keyframes firefly{0%,100%{opacity:0;transform:translateY(2cqw) scale(.3)}40%{opacity:1;transform:translateY(-1cqw) scale(1.25)}85%{opacity:0;transform:translateY(-6cqw) scale(.6)}}
 }
+
+#home .living{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+@media(prefers-reduced-motion:no-preference){
+ #home .living{display:block}
+ .living .lid{transform-box:fill-box;transform-origin:center top;animation:blink 6.7s linear infinite}
+ @keyframes blink{0%,28%,32%,83%,86%,88%,91%,100%{transform:scaleY(0)}29.4%,30.5%,84.3%,85%,89.4%,90%{transform:scaleY(1)}}
+ .living .mistLine{animation:curl 3.8s ease-in-out infinite;stroke-dasharray:62 180;fill:none;stroke:#fff4bd;stroke-width:7;stroke-linecap:round;filter:blur(3px)}
+ @keyframes curl{0%{stroke-dashoffset:66;opacity:0}32%{opacity:.65}100%{stroke-dashoffset:-140;opacity:0;transform:translateX(12px)}}
+ .living .bubble{animation:fizz var(--time) ease-in infinite;transform-box:fill-box;transform-origin:center}
+ @keyframes fizz{0%{opacity:0;transform:scale(.3)}28%{opacity:.9}60%{transform:translate(3px,-29px) scale(.85)}92%,100%{opacity:0;transform:translate(-2px,-55px) scale(1.15)}}
+ .living .bloom{animation:nod 4s ease-in-out alternate infinite;transform-origin:0 0}
+ @keyframes nod{from{transform:rotate(-6deg)}to{transform:rotate(9deg)}}
+ .living .petal{animation:fall var(--time) linear infinite}
+ @keyframes fall{
+  0%{opacity:0;transform:translate(0,0) rotate(0deg)}
+  7%{opacity:1}
+  22%{transform:translate(76px,155px) rotate(125deg) scaleX(.52)}
+  45%{transform:translate(20px,370px) rotate(225deg) scaleX(1)}
+  70%{opacity:.9;transform:translate(142px,621px) rotate(380deg) scaleX(.45)}
+  86%{opacity:0;transform:translate(95px,770px) rotate(495deg)}
+  100%{opacity:0;transform:translate(95px,810px) rotate(520deg)}
+ }
+}
 </style></head>
 <body><main id="stage"><div id="frame" class="landing">
 <section id="home" aria-label="照夜作坊">
 <img src="./assets/home.webp" fetchpriority="high" alt="照夜作坊 · 选齐八味，帮我恢复容貌">
+<svg class="living" viewBox="0 0 887 1774" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="skin"><stop stop-color="#ce6331"/><stop offset="1" stop-color="#ffc180"/></linearGradient>
+ <linearGradient id="pink" x2=".5" y2="1"><stop stop-color="#ffe3c4"/><stop offset=".33" stop-color="#ff93a0"/><stop offset="1" stop-color="#c42a46"/></linearGradient>
+ <radialGradient id="pearl" cx=".28" cy=".24"><stop stop-color="#fff"/><stop offset=".35" stop-color="#fff8b6"/><stop offset="1" stop-color="#ffcc67" stop-opacity=".18"/></radialGradient>
+ <path id="floret" d="M0 1C-14-9-11-24-2-21L0-19C10-26 15-10 0 1" fill="url(#pink)"/>
+</defs>
+<g class="lid"><path fill="url(#skin)" d="M222 890Q255 872 285 880Q294 897 257 900Q232 899 222 890"/><path fill="#50200e" d="M216 888Q248 905 287 885Q259 911 216 888"/></g>
+<g class="lid"><path fill="#ffb875" d="M314 876Q331 851 348 857Q354 882 323 881Z"/><path fill="#59220e" d="M315 875Q335 882 349 862Q343 886 315 875"/></g>
+<path class="mistLine" d="M421 957Q447 931 425 917T449 883T446 846"/>
+<path class="mistLine" style="animation-delay:-1.9s" d="M442 957Q422 935 461 926T471 895T499 861"/>
+<circle class="bubble" style="--time:2.4s;animation-delay:-0s" cx="762" cy="1173" r="5" fill="url(#pearl)" stroke="#fff7a4" stroke-width=".85"/><circle class="bubble" style="--time:2.59s;animation-delay:-0.98s" cx="781" cy="1173" r="7" fill="url(#pearl)" stroke="#fff7a4" stroke-width=".85"/><circle class="bubble" style="--time:2.78s;animation-delay:-1.96s" cx="802" cy="1173" r="4" fill="url(#pearl)" stroke="#fff7a4" stroke-width=".85"/><circle class="bubble" style="--time:2.9699999999999998s;animation-delay:-2.94s" cx="819" cy="1173" r="5" fill="url(#pearl)" stroke="#fff7a4" stroke-width=".85"/><circle class="bubble" style="--time:3.16s;animation-delay:-3.92s" cx="866" cy="1140" r="7" fill="url(#pearl)" stroke="#fff7a4" stroke-width=".85"/><circle class="bubble" style="--time:3.3499999999999996s;animation-delay:-4.9s" cx="878" cy="1140" r="4" fill="url(#pearl)" stroke="#fff7a4" stroke-width=".85"/><g transform="translate(101 262) scale(1.14)"><g class="bloom" style="animation-delay:-1s"><use href="#floret" transform="rotate(0)"/><use href="#floret" transform="rotate(72)"/><use href="#floret" transform="rotate(144)"/><use href="#floret" transform="rotate(216)"/><use href="#floret" transform="rotate(288)"/><circle r="5" fill="#e9921e" stroke="#ffda77" stroke-width="2"/></g></g><g transform="translate(331 40) scale(0.93)"><g class="bloom" style="animation-delay:-3s"><use href="#floret" transform="rotate(0)"/><use href="#floret" transform="rotate(72)"/><use href="#floret" transform="rotate(144)"/><use href="#floret" transform="rotate(216)"/><use href="#floret" transform="rotate(288)"/><circle r="5" fill="#e9921e" stroke="#ffda77" stroke-width="2"/></g></g><g transform="translate(66 339) scale(0.88)"><g class="bloom" style="animation-delay:-2s"><use href="#floret" transform="rotate(0)"/><use href="#floret" transform="rotate(72)"/><use href="#floret" transform="rotate(144)"/><use href="#floret" transform="rotate(216)"/><use href="#floret" transform="rotate(288)"/><circle r="5" fill="#e9921e" stroke="#ffda77" stroke-width="2"/></g></g><g transform="translate(176 29) scale(0.94)"><g class="bloom" style="animation-delay:-0s"><use href="#floret" transform="rotate(0)"/><use href="#floret" transform="rotate(72)"/><use href="#floret" transform="rotate(144)"/><use href="#floret" transform="rotate(216)"/><use href="#floret" transform="rotate(288)"/><circle r="5" fill="#e9921e" stroke="#ffda77" stroke-width="2"/></g></g><g transform="translate(131 106) scale(1.05)"><g class="bloom" style="animation-delay:-3s"><use href="#floret" transform="rotate(0)"/><use href="#floret" transform="rotate(72)"/><use href="#floret" transform="rotate(144)"/><use href="#floret" transform="rotate(216)"/><use href="#floret" transform="rotate(288)"/><circle r="5" fill="#e9921e" stroke="#ffda77" stroke-width="2"/></g></g><g transform="translate(102 264) scale(0.97)"><g class="petal" style="--time:10s;animation-delay:-2s"><use href="#floret"/></g></g><g transform="translate(485 10) scale(0.83)"><g class="petal" style="--time:12s;animation-delay:-7s"><use href="#floret"/></g></g><g transform="translate(66 336) scale(0.72)"><g class="petal" style="--time:13s;animation-delay:-10s"><use href="#floret"/></g></g><g transform="translate(178 29) scale(0.66)"><g class="petal" style="--time:11s;animation-delay:-5s"><use href="#floret"/></g></g><g transform="translate(331 40) scale(0.8)"><g class="petal" style="--time:14s;animation-delay:-0s"><use href="#floret"/></g></g></svg>
 <div class="mirrorSparks" aria-hidden="true"><i style="--x:18%;--y:31%;--delay:-0.00s"></i><i style="--x:27%;--y:40%;--delay:-0.73s"></i><i style="--x:68%;--y:33%;--delay:-1.46s"></i><i style="--x:78%;--y:42%;--delay:-2.19s"></i><i style="--x:59%;--y:48%;--delay:-2.92s"></i><i style="--x:42%;--y:38%;--delay:-3.65s"></i><i style="--x:51%;--y:28%;--delay:-4.38s"></i><i style="--x:73%;--y:21%;--delay:-5.11s"></i><i style="--x:86%;--y:12%;--delay:-5.84s"></i><i style="--x:20%;--y:14%;--delay:-6.57s"></i><i style="--x:50%;--y:56%;--delay:-7.30s"></i><i style="--x:85%;--y:66%;--delay:-8.03s"></i></div>
 <button id="begin" aria-label="开始配药"><span aria-hidden="true">✦</span>开始配药<span aria-hidden="true">✦</span></button>
 <button id="homeBook" aria-label="变身图鉴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M5 9l4 1m6 0 4-1M5 13l4 1m6 0 4-1"/></svg>变身图鉴</button>
