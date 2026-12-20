@@ -123,7 +123,6 @@ const cast=[
  ["猪妖","嗝……还有一锅吗？","琥珀酒、方瓷瓶、紫苏膏和甘草片。"],
  ["蘑菇精","阿嚏！谁往我帽子上撒胡椒？","紫苏膏与黄芪片，松绿、薰衣草。"]
 ];
-const order=[0,6,7,2,8,9,10,11,12,13,14,15,16,1,17,18,3,19,4,20];
 // 配方寓意：寿桃=年长、层糕=成年、芝麻饼=童年。蓝纹袋偏男性，粉纹袋偏女性；妖精及变身失败可突破性别。
 // 每行：角色、允许年龄、允许性别、理想材料（面色/瞳色/脸型/身形/衣装/气质）、平衡分。
 const endingRules=[
@@ -175,50 +174,7 @@ const byId=id=>document.getElementById(id);
 const scene=byId('scene'),actor=byId('actor'),title=byId('title'),dialog=byId('dialog'),again=byId('again');
 const saveImg=byId('saveImg'),shareBtn=byId('shareBtn'),rewardBtn=byId('reward'),followBtn=byId('follow');
 let currentEnding=-1;
-const album=byId('album'),book=byId('book'),grid=byId('grid'),detail=byId('detail');
-const storageKey='zhaoye.discoveries.11';
 const characterAsset=k=>k===5?'./assets/granny-atlas.webp':'./assets/hd/'+k+'.webp';
-let found={},persistent=false,storageLoaded=false,storeChain=Promise.resolve();
-function storeStatus(){byId('save').hidden=persistent;byId('save').textContent=persistent?'':'当前记录尚未确认保存，仅本次有效';}
-function remember(i){
- found[i]=recipe.map(o=>o.name);persistent=false;storeStatus();
- storeChain=storeChain.then(async function(){await storageInit;const ok=storageLoaded&&await containerSet(storageKey,found);persistent=ok;storeStatus();if(!ok)announce('图鉴记录未能保存，本次仍可查看');}).catch(function(){persistent=false;storeStatus();});
-}
-// The album uses the actual full-body character silhouette, not a generic question mark.
-function browse(){
- if(dragged||animation||stir||(!scene.hidden&&!scene.classList.contains('shown')))return;
- help.hidden=true;
- stopLine();album.hidden=false;
- while(grid.firstChild)grid.removeChild(grid.firstChild);
- const records=found;
- const count=order.filter(i=>records[i]).length;
- byId('count').textContent='已收集 '+count+'/20';
- byId('progressFill').style.width=(count/20*100)+'%';
- byId('progressTrack').setAttribute('aria-valuenow',String(count));
- byId('detailTitle').textContent='配方线索';
- detail.textContent=count===20?'二十种模样，终于都见过啦。':'点选剪影查看线索，点亮的牌可重温配方。';
- byId('save').hidden=persistent;
- byId('save').textContent=persistent?'':'当前环境仅能保留本次记录';
- for(const [j,i] of order.entries()){
-  const cell=document.createElement('button'),known=!!records[i];
-  cell.className=known?'known':'locked';
-  cell.type='button';cell.setAttribute('aria-label',known?cast[i][0]:'未解锁角色 '+(j+1));
-  const pic=document.createElement('img');pic.src='./portraits/'+i+'.webp';pic.alt='';pic.decoding='async';
-  const badge=document.createElement('span');badge.className='cardLabel';badge.textContent=known?cast[i][0]:'？';
-  cell.append(pic,badge);
-  cell.onclick=()=>{
-   for(const c of grid.children){c.classList.remove('active');c.setAttribute('aria-pressed','false')}
-   cell.classList.add('active');cell.setAttribute('aria-pressed','true');
-   const previous=known?records[i].map((name,g)=>(items.find(o=>o.g===g&&o.name===name)||{}).i):[];
-   const outdated=known&&(previous.length!==8||previous.some(n=>n===undefined)||resolveRecipe(previous)!==i);
-   byId('detailTitle').textContent=known?cast[i][0]:'配方线索';
-   detail.textContent=known?(outdated?'旧版配方已调整；新线索：'+cast[i][2]:records[i].join('、')):cast[i][2];
-  };
-  cell.setAttribute('aria-pressed','false');grid.append(cell);
- }
-}
-book.onclick=browse;byId('record').onclick=browse;
-byId('back').onclick=byId('albumClose').onclick=()=>album.hidden=true;
 function place(k){
  const [top,width]=[[20.21,69],[21.18,49],[21.18,63],[22.3,45],[20.21,58],[21.74,52],[23.27,42],[23.41,54],[22.71,46],[23.41,42],[22.43,46],[22.85,55],[22.99,50],[25.77,56],[22.3,47],[22.57,51],[22.71,42],[23.27,53],[22.71,42],[23.96,54],[25.49,40]][k];
  // 缩小所有角色约 15%，以每个角色原来的脚底位置为锚点，不让角色悬浮。
@@ -263,14 +219,14 @@ async function prepareActor(k){
  await imageReady(actor).catch(()=>{});
 }
 function abortReveal(){
- stopLine();scene.hidden=true;scene.className='';actor.removeAttribute('src');book.hidden=false;tips.hidden=false;
- byId('record').hidden=false;currentEnding=-1;announce('素材加载失败，请再点一次开始搅拌');render();
+ stopLine();scene.hidden=true;scene.className='';actor.removeAttribute('src');tips.hidden=false;
+ currentEnding=-1;announce('素材加载失败，请再点一次开始搅拌');render();
 }
 async function reveal(){
  stopLine();
  const i=result();
  currentEnding=i;
- book.hidden=true;byId('record').hidden=true;tips.hidden=true;again.hidden=true;saveImg.hidden=true;shareBtn.hidden=true;
+ tips.hidden=true;again.hidden=true;saveImg.hidden=true;shareBtn.hidden=true;
  scene.className='loading';
  setTitle('试一口');dialog.textContent='可别把我变成妖怪！';
  // Decode both textures before use. The new character cannot flash through the closed doors.
@@ -292,10 +248,10 @@ async function reveal(){
  await nextPaint();
  scene.className='opening';sound(true);sayLine(i,cast[i][1],'ending');
  await waitMotion(door,'opacity',920);
- scene.classList.add('shown');refreshActions();remember(i);
- again.hidden=false;byId("record").hidden=false;
+ scene.classList.add('shown');refreshActions();
+ again.hidden=false;
 }
-again.onclick=()=>{stopLine();book.hidden=false;recipe.fill(null);afterglow=selected=null;scene.hidden=true;actor.removeAttribute('src');tips.hidden=false;saveImg.hidden=true;shareBtn.hidden=true;currentEnding=-1;render()};
+again.onclick=()=>{stopLine();recipe.fill(null);afterglow=selected=null;scene.hidden=true;actor.removeAttribute('src');tips.hidden=false;saveImg.hidden=true;shareBtn.hidden=true;currentEnding=-1;render()};
 function panel(x,y,w,h,r,a,b,edge){
  round(x,y,w,h,r);const grad=ctx.createLinearGradient(0,y,0,y+h);grad.addColorStop(0,a);grad.addColorStop(1,b);ctx.fillStyle=grad;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=edge;ctx.stroke();
 }
@@ -536,9 +492,9 @@ function enterWorkshop(){
  if(!tutorialDismissed)tutorial.hidden=false;
  stageWarm();
  frameEl.classList.remove('landing');
- for(const el of [tips,book,canvas])el.inert=false;
+ for(const el of [tips,canvas])el.inert=false;
 }
-for(const el of [tips,book,canvas])el.inert=true;
+for(const el of [tips,canvas])el.inert=true;
 
 byId('begin').onclick=()=>{
  if(!bootOK||home.hidden)return;
@@ -696,7 +652,7 @@ function hitTest(x,y){
 }
 canvas.addEventListener('pointerdown',e=>{
  help.hidden=true;tips.setAttribute('aria-expanded','false');
- if(!home.hidden||scene.className==='loading'||!album.hidden||!scene.hidden||stir||dragged||e.pointerType==='mouse'&&e.button!==0)return;
+ if(!home.hidden||scene.className==='loading'||!scene.hidden||stir||dragged||e.pointerType==='mouse'&&e.button!==0)return;
  if(animation&&!animation.landed)return;
  // The previous pour has committed, so a new grab can interrupt the return.
  if(animation&&animation.landed)animation=null;
@@ -843,7 +799,7 @@ async function souvenirDataUrl(){
  g.fillStyle='#ffe5ac';g.shadowColor='#4a1107';g.shadowBlur=3;g.fillText(cast[i][0],320,94,274);g.shadowBlur=0;
  g.fillStyle='rgba(57,22,18,.82)';g.fillRect(42,1040,556,76);
  g.fillStyle='#ffe1a2';g.font='23px serif';g.fillText(cast[i][1],320,1078,510);
- g.font='23px serif';g.fillText('照夜作坊 · 结局图鉴',320,1170);
+ g.font='23px serif';g.fillText('照夜作坊 · 变身留影',320,1170);
  const data=c.toDataURL('image/jpeg',.89);
  if(!data||data==='data:,')throw new Error('图片导出失败');
  return data;
@@ -881,7 +837,6 @@ async function containerGet(key){
  const r=await bridgeTimeout(mt.getStorage({key:key}));if(!r||r.errMsg!=='getStorage:ok')throw new Error('storage read failed');return r.data==null?null:JSON.parse(r.data);
 }
 const storageInit=(async function(){
- try{const old=await containerGet(storageKey);if(old&&typeof old==='object'&&!Array.isArray(old)){const safe={};order.forEach(function(i){if(Array.isArray(old[i])&&old[i].length===8&&old[i].every(function(v){return typeof v==='string'}))safe[i]=old[i]});found=Object.assign(safe,found);}persistent=true;storageLoaded=true;storeStatus();if(!album.hidden)browse();}catch(error){persistent=false;storeStatus();}
  try{const m=await containerGet(muteKey);if(!muteChanged&&typeof m==='boolean'){muted=m;syncMusic();if(muted){music.pause();stopLine();}}}catch(error){}
 })();
 async function avoidNativeMenu(){
@@ -950,7 +905,7 @@ function hearth(t){
  }
  c.globalCompositeOperation='source-over';
 }
-function inShop(){return home.hidden&&scene.hidden&&album.hidden&&!document.hidden&&scene.className!=='loading'}
+function inShop(){return home.hidden&&scene.hidden&&!document.hidden&&scene.className!=='loading'}
 
 function ambience(){
  const active=inShop();
