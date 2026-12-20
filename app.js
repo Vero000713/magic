@@ -238,7 +238,7 @@ function warm(src){
  assetCache.set(src,task);
  return task;
 }
-const stageWarm=()=>Promise.all(['./assets/img_01.webp','./assets/img_02.webp',characterAsset(5)].map(warm));
+const stageWarm=()=>Promise.all(['./assets/stage-drink.webp','./assets/stage-reveal.webp',characterAsset(5)].map(warm));
 function warmEnding(){
  if(recipe.every(Boolean)){const i=result();warm(characterAsset(i));primeEndingVoice(i);}
 }
@@ -282,16 +282,16 @@ async function reveal(){
  scene.className='drink';scene.hidden=false;
  sayLine(5,dialog.textContent,'sip');
  await waitMotion(actor,'sip16',1850);
- const door=scene.querySelector('#doors i');
+ const door=scene.querySelector('#doors');
  scene.classList.add('sealed');
- await waitMotion(door,'transform',540);
+ await waitMotion(door,'opacity',540);
  const next=await Promise.race([nextReady,pause(5000).then(()=>null)]);
  if(!next){abortReveal();return}
  await prepareActor(i);
  setTitle(cast[i][0]);dialog.textContent=cast[i][1];
  await nextPaint();
  scene.className='opening';sound(true);sayLine(i,cast[i][1],'ending');
- await waitMotion(door,'transform',920);
+ await waitMotion(door,'opacity',920);
  scene.classList.add('shown');refreshActions();remember(i);
  again.hidden=false;byId("record").hidden=false;
 }
@@ -832,7 +832,7 @@ async function rewardAuthor(){
 async function souvenirDataUrl(){
  const i=currentEnding;
  if(i<0||!cast[i]||i===5)throw new Error('结局尚未就绪');
- const sources=await Promise.all([warm('./assets/img_01.webp'),warm(characterAsset(i))]);
+ const sources=await Promise.all([warm('./assets/stage-reveal.webp'),warm(characterAsset(i))]);
  if(!sources[0]||!sources[1])throw new Error('图片尚未加载完成');
  const c=document.createElement('canvas');c.width=640;c.height=1232;
  const g=c.getContext('2d');if(!g)throw new Error('图片生成失败');

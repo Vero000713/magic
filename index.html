@@ -22,7 +22,7 @@ canvas:active{cursor:grabbing}
 #tips{position:absolute;right:1.35%;top:.6%;width:calc(var(--u) * 10);border-radius:50%;font:bold 23px serif;background:none;filter:drop-shadow(0 2px 2px #381406);border:none;cursor:pointer;padding:0}#tips svg{display:block;width:100%}#tips[aria-expanded=true]{filter:brightness(1.25)}#help{position:absolute;top:7%;right:1.35%;pointer-events:none;border:1px solid rgba(231,179,108,0.569);border-radius:50px;background:rgba(33,27,27,0.910);padding:.45em .85em;font-size:calc(var(--u) * 3.4);max-width:90%;text-align:center;transition:opacity .3s}
 #notice{position:absolute;left:60%;top:65%;transform:translateX(-50%);background:rgba(36,27,27,0.941);border:1px solid #daa462;padding:.52em .9em;border-radius:8px;pointer-events:none;font-size:calc(var(--u) * 3.6);white-space:nowrap}
 #notice[hidden]{display:none}
-#scene{border:0;background:#522019 url(./assets/img_01.webp) center/100% 100%;color:#ffe5ac;overflow:hidden}
+#scene{border:0;background:#522019 url(./assets/stage-drink.webp) center/100% 100%;color:#ffe5ac;overflow:hidden}
 header{display:none}
 #title{position:absolute;top:7.6%;left:50%;transform:translate(-50%,-50%);width:39%;margin:0;line-height:1.2;white-space:nowrap;font-size:calc(var(--u) * 6.6);letter-spacing:.06em;text-shadow:0 2px 4px #4a1107}
 #title[data-size="5"]{font-size:calc(var(--u) * 6)}
@@ -37,9 +37,6 @@ header{display:none}
 #toggle{position:absolute;left:2%;top:1%;width:calc(var(--u) * 9);z-index:6;background:rgba(106,35,26,0.910);border:3px double #f4c572;border-radius:50%;color:#ffe09c;font: bold 22px serif;cursor:pointer}
 
 #doors{position:absolute;top:0;right:0;bottom:0;left:0;z-index:9;pointer-events:none;overflow:hidden}
-#doors i{position:absolute;top:0;bottom:0;width:calc(50% + .5px);background:url(./assets/img_02.webp) left center/200% 100% no-repeat;left:0;transform:translateX(-111%);box-shadow:0 0 14px rgba(50,23,13,0.788);transition:transform .92s cubic-bezier(.48,.04,.21,1)}
-#doors i+i{left:auto;right:0;background-position:right center;transform:translateX(111%)}
-.sealed #doors i{transform:translateX(0);transition-duration:.54s}
 .drink #actor{animation-iteration-count:1;animation-fill-mode:forwards;animation-timing-function:steps(11,end);animation-name:sip;animation-duration:1.98s}
 @keyframes sip{to{transform:translateY(-91.6666667%)}}
 #shade{position:absolute;top:67.3%;left:50%;transform:translateX(-50%);height:3.6%;background:radial-gradient(ellipse,rgba(57,19,24,0.710), rgba(82,22,12,0.420) 45%,transparent 71%)}
@@ -177,7 +174,6 @@ header{display:none}
 #save{font-size:calc(var(--u) * 2.8);color:#95563a;margin:0}
 #back{position:absolute;left:33%;width:34%;top:94%;height:4.7%;padding:0;font-size:calc(var(--u) * 4.5);border:3px double #e5b671;border-radius:calc(var(--u) * 1.8);box-shadow:0 3px 5px rgba(22,13,10,0.600)}
 
-#doors i{will-change:transform;backface-visibility:hidden}
 #scene.drink #portrait,#scene.sip-ready #portrait{filter:none}
 
 [hidden]{display:none!important}
@@ -234,6 +230,14 @@ button:focus{outline:2px solid #fff6cc}
  @keyframes demoDrag{0%{opacity:0;left:8.8%;top:17.3%}12%,23%{opacity:1;left:8.8%;top:17.3%}72%{opacity:1;left:50%;top:65.1%}84%{opacity:0;left:50%;top:65.1%}100%{opacity:0;left:8.8%;top:17.3%}}
 }
 @media(prefers-reduced-motion:reduce){#tutorialDemo{display:none}}
+/* The warm shop interior gives way to the illuminated bronze mirror. */
+
+#scene.opening{background-image:url(./assets/stage-reveal.webp)}
+#doors{opacity:0;transition:opacity .92s ease-out;background:
+ radial-gradient(ellipse at 46% 40%,#fff2cf 8%,#ffe0a1 34%,transparent 66%),
+ radial-gradient(ellipse at 65% 54%,#ffe6b2 12%,#bd7949 53%,#583126 100%)}
+#scene.sealed #doors{opacity:1;transition-duration:.54s}
+@media(prefers-reduced-motion:reduce){#doors,#scene.sealed #doors{transition:none}}
 </style></head>
 <body><main id="stage"><div id="frame" class="landing">
 <section id="home" aria-label="照夜作坊">
