@@ -338,60 +338,82 @@ function shopLabel(text,x,y,n,color){
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.font='bold '+n+'px KaiTi,STKaiti,"Noto Serif CJK SC",serif';ctx.fillText(text,x,y);ctx.restore();
 }
 // Both scenes use the same four cloth panels, rendered once at cover resolution.
-function makeBanners(){
+// Each cloth hangs from its own loops, with open space between panels.
+function makeBanner(letter){
  const sheet=document.createElement('canvas');
- sheet.width=760;sheet.height=216;
+ sheet.width=164;sheet.height=218;
  const b=sheet.getContext('2d');
- function gradient(x,y,w,h,stops){
-  const g=b.createLinearGradient(x,y,x+w,y+h);
-  for(const [p,color] of stops)g.addColorStop(p,color);
-  return g;
+ const cloth=b.createLinearGradient(8,0,157,0);
+ cloth.addColorStop(0,'#c9a673');
+ cloth.addColorStop(.09,'#ead2a5');
+ cloth.addColorStop(.55,'#f3dfb6');
+ cloth.addColorStop(.94,'#e6c99a');
+ cloth.addColorStop(1,'#af8856');
+ b.fillStyle=cloth;
+ for(const x of [28,120])b.fillRect(x,10,16,31);
+ function outline(inset){
+  b.beginPath();
+  b.moveTo(8+inset,31+inset);
+  b.lineTo(156-inset,31+inset);
+  b.lineTo(156-inset,175-inset);
+  b.bezierCurveTo(135,173-inset,126,195-inset,107,190-inset);
+  b.bezierCurveTo(96,190-inset,97,202-inset,82,201-inset);
+  b.bezierCurveTo(67,202-inset,68,190-inset,57,190-inset);
+  b.bezierCurveTo(38,195-inset,29,173-inset,8+inset,175-inset);
+  b.closePath();
  }
- b.shadowColor='#270900bf';b.shadowBlur=9;b.shadowOffsetY=6;
- b.fillStyle=gradient(0,13,0,16,[[0,'#65311a'],[.24,'#f5b05d'],[.4,'#ad5924'],[1,'#421607']]);
- b.fillRect(18,13,724,16);
- for(const x of [18,742]){
-  b.beginPath();b.arc(x,21,11,0,7);b.fill();
+ b.shadowColor='#271108ba';b.shadowBlur=6;b.shadowOffsetY=4;
+ outline(0);b.fill();
+ b.shadowColor='transparent';
+ b.save();b.clip();
+ b.fillStyle='#70451919';
+ for(let y=32;y<204;y+=3)b.fillRect(8,y,148,.65);
+ for(let x=10;x<156;x+=4)b.fillRect(x,32,.55,172);
+ for(const [inset,color,width] of [[2,'#8c5925',2],[5,'#cc9b47',2],[8,'#a07135',1]]){
+  outline(inset);b.strokeStyle=color;b.lineWidth=width;b.stroke();
  }
- for(let i=0;i<4;i++){
-  b.save();b.translate(125+170*i,0);b.rotate([.018,-.012,.014,-.015][i]);
-  const h=[184,195,193,185][i];
-  const silk=gradient(-79,0,158,0,[[0,'#56160d'],[.05,'#992919'],[.15,'#b44321'],[.24,'#902113'],[.47,'#b3371c'],[.71,'#9b2412'],[.89,'#be4620'],[1,'#651609']]);
-  b.fillStyle=silk;
-  for(const x of [-58,33]){
-   b.fillRect(x,9,25,42);
-   b.fillStyle='#e59c52';b.fillRect(x,11,25,3);b.fillStyle=silk;
+ b.textAlign='center';b.textBaseline='middle';
+ b.font='bold 100px KaiTi, STKaiti, "Noto Serif CJK SC", serif';
+ b.fillStyle='#4e2716';b.fillText(letter,82,100,120);
+ b.translate(82,178);
+ b.strokeStyle='#ad7731';b.lineWidth=1.7;
+ for(let petal=0;petal<6;petal++){
+  b.rotate(Math.PI/3);b.beginPath();b.ellipse(7,0,5,2.6,0,0,Math.PI*2);b.stroke();
+ }
+ b.restore();
+ for(const x of [13,151]){
+  b.strokeStyle='#b28136';b.lineWidth=2;
+  b.beginPath();b.moveTo(x,172);b.lineTo(x,194);b.stroke();
+  b.fillStyle='#b38137';b.beginPath();b.moveTo(x,191);b.lineTo(x+5,211);b.lineTo(x-5,211);b.fill();
+  b.strokeStyle='#efd293';b.lineWidth=1;
+  for(let i=-2;i<=2;i++){
+   b.beginPath();b.moveTo(x,193);b.lineTo(x+i*1.7,209);b.stroke();
   }
-  function hem(d){
-   b.beginPath();b.moveTo(-78+d,34+d);b.quadraticCurveTo(0,40+d,78-d,34+d);
-   b.quadraticCurveTo(74-d,106,79-d,h-6-d);
-   b.bezierCurveTo(28,h+5-d,-24,h-11-d,-79+d,h-d);
-   b.quadraticCurveTo(-74+d,108,-78+d,34+d);b.closePath();
-  }
-  hem(0);b.fill();b.shadowColor='transparent';
-  b.clip();
-  b.fillStyle=gradient(0,35,0,h-35,[[0,'#ffb34c70'],[.05,'#48090468'],[.21,'#ffab481c'],[1,'#3b07053d']]);
-  b.fillRect(-80,32,160,h);
-  b.fillStyle='#ffdf8c12';
-  for(let y=36;y<h;y+=3)b.fillRect(-80,y,160,.8);
-  b.strokeStyle='#f7b75f';b.lineWidth=2.4;hem(6);b.stroke();
-  b.lineWidth=1;b.setLineDash([4,3]);hem(11);b.stroke();
-  b.textAlign='center';b.textBaseline='middle';
-  b.font='bold 109px KaiTi, STKaiti, "Noto Serif CJK SC", serif';
-  b.fillStyle=gradient(0,53,0,116,[[0,'#ffd278'],[.45,'#fff1b1'],[1,'#ffc065']]);
-  b.shadowColor='#431004';b.shadowOffsetY=3;b.shadowBlur=3;
-  b.fillText('照夜作坊'[i],0,(h+35)/2,119);
-  b.restore();
  }
  return sheet;
 }
-const banners=makeBanners();
+const banners=Array.from('照夜作坊',makeBanner);
+function drawBanners(c,x,y,width,t){
+ c.save();c.translate(x,y);c.scale(width/760,width/760);
+ const rod=c.createLinearGradient(0,9,0,25);
+ rod.addColorStop(0,'#4e2819');rod.addColorStop(.34,'#c38b4c');rod.addColorStop(1,'#522b18');
+ c.fillStyle=rod;c.fillRect(20,9,720,16);
+ banners.forEach((banner,i)=>{
+  const phase=t*1.65-i*.72;
+  const bend=reducedMotion?0:Math.sin(phase)*.031+Math.sin(phase*.62)*.013;
+  c.save();c.translate(105+i*183,15);
+  c.transform(1,0,bend,1,0,0);
+  c.drawImage(banner,-82,-15);
+  c.restore();
+ });
+ c.restore();
+}
 function cabinet(){
  ctx.setTransform(1,0,0,1,-594,540);
  ctx.fillStyle='#5c3824';ctx.fillRect(594,-540,800,1540);
  paint(wood,594,-540,800,1540);
  ctx.fillStyle='rgba(38,8,0,.16)';ctx.fillRect(594,-540,800,1540);
- ctx.drawImage(banners,786,-539,416,118);
+
  tiers.forEach(function(t,g){
   const cx=X(t[0]),cy=Y(t[1]);paint(categoryPlaque,cx-57,cy,114,62);
   shopLabel(labels[g],cx,cy+43,24,recipe[g]?'#34634a':'#54301b');
@@ -984,6 +1006,7 @@ function ambience(){
   lamps.clearRect(0,0,800,152);
   lantern(142,.032*Math.sin(t*1.65));
   lantern(659,.032*Math.sin(t*1.39));
+  drawBanners(lamps,192,1,416,t);
   hearth(t);
  }
  setTimeout(ambience,active&&!reducedMotion?40:100);
@@ -1097,7 +1120,10 @@ function animateCover(art){
  c.lineTo(910,277);c.lineTo(0,277);c.closePath();c.clip();
  for(let i=0;i<7;i++)c.drawImage(art,476,1148,126,166,i*130,99,130,180);
  c.restore();
- c.drawImage(banners,75,56);
+ const titleBackdrop=document.createElement('canvas');
+ titleBackdrop.width=910;titleBackdrop.height=278;
+ titleBackdrop.getContext('2d').drawImage(layer,0,0);
+
  // Feather the new instruction into the wood grain beneath it.
  for(let i=0;i<26;i++){
   c.globalAlpha=Math.min(1,i*i/360);
@@ -1117,7 +1143,9 @@ function animateCover(art){
   if(now-last<30)return;
   last=now;
   const t=(now-epoch)/1000;
-  c.clearRect(0,278,910,1202);
+  c.clearRect(0,0,910,1480);
+  c.drawImage(titleBackdrop,0,0);
+  drawBanners(c,75,56,760,t);
   if(!reducedMotion){light(t);steam(t);blink(t);page(t);}
  }
  tick(epoch);
