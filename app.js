@@ -211,8 +211,13 @@ book.onclick=browse;byId('record').onclick=browse;
 byId('back').onclick=()=>album.hidden=true;
 function place(k){
  const [top,width]=[[20.21,69],[21.18,49],[21.18,63],[22.3,45],[20.21,58],[21.74,52],[23.27,42],[23.41,54],[22.71,46],[23.41,42],[22.43,46],[22.85,55],[22.99,50],[25.77,56],[22.3,47],[22.57,51],[22.71,42],[23.27,53],[22.71,42],[23.96,54],[25.49,40]][k];
- byId('portrait').style.top=top+'%';
- byId('shade').style.width=width+'%';
+ // 缩小所有角色约 15%，以每个角色原来的脚底位置为锚点，不让角色悬浮。
+ const feet=[1,.983,.980,.963,1,.972,.940,.938,.952,.943,.957,.949,.946,.889,.963,.955,.952,.940,.952,.926,.906][k];
+ const portrait=byId('portrait');
+ portrait.style.width='80%';
+ portrait.style.left='10%';
+ portrait.style.top=(top+(94-80)*800/1540*feet).toFixed(2)+'%';
+ byId('shade').style.width=(width*80/94).toFixed(2)+'%';
 }
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
 async function waitMotion(el,name,ms){
@@ -434,7 +439,8 @@ function syncMusic(){
  const on=!muted&&!blocked;
  toggle.setAttribute('aria-pressed',String(on));
  toggle.setAttribute('aria-label',on?'关闭声音':'开启声音');
- toggle.textContent=on?'♫':'×';
+ // 两个状态共用 SVG 画布，避免字体基线导致图标偏移。
+ toggle.dataset.sound=on?'on':'off';
 }
 function playMusic(){
  if(muted||document.hidden||!music.paused)return;
@@ -813,6 +819,7 @@ function promptGranny(){
 window.addEventListener('pointerdown',()=>deferNag(),true);
 document.addEventListener('visibilitychange',()=>deferNag());
 deferNag();
+
 
 
 
