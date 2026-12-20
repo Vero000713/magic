@@ -967,9 +967,20 @@ async function shareCard(){
 async function rewardAuthor(){
  const miniTool=await getMiniToolForClient(9533,["rewardAuthor"]);
  if(!miniTool){announce("当前版本暂不支持赞赏");return false;}
- try{await nativeCall(miniTool,"rewardAuthor",{});return true;}catch(e){
-  if(!/cancel|取消/i.test(String((e&&e.errMsg)||(e&&e.message)||e)))announce("暂时无法打开赞赏，请稍后再试");
+ let timer;
+ try{
+  const result=await Promise.race([
+   miniTool.rewardAuthor(),
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('reward timeout')),30000);})
+  ]);
+  if(result&&typeof result.errMsg==='string'&&result.errMsg.indexOf(':fail')>=0)throw result;
+  return !!result&&result.errMsg==='rewardAuthor:ok';
+ }catch(error){
+  const message=String((error&&error.errMsg)||(error&&error.message)||error);
+  if(!/cancel|取消/i.test(message))announce("小红书赞赏面板暂未加载，可关闭面板后再试");
   return false;
+ }finally{
+  clearTimeout(timer);
  }
 }
 
@@ -1024,7 +1035,7 @@ async function refreshActions(){
  const request=++endingActionsRequest;
  followBtn.hidden=true;
  rewardBtn.hidden=true;
- saveImg.lastChild.textContent=window.xhs?"保存到相册":"下载图片";
+ saveImg.lastChild.textContent="保存";
  saveImg.hidden=false;
  byId("actions").hidden=false;
  const [shareAvailable,rewardAvailable]=await Promise.all([
