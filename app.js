@@ -472,12 +472,9 @@ function enterWorkshop(){
 for(const el of [tips,book,canvas])el.inert=true;
 
 byId('begin').onclick=()=>{
- if(!bootOK||home.classList.contains('leaving'))return;
+ if(!bootOK||home.hidden)return;
  unlockSound();
- home.classList.add('leaving');
- home.inert=true;
- if(reducedMotion)enterWorkshop();
- else setTimeout(enterWorkshop,750);
+ enterWorkshop();
 };
 const muteKey='zhaoye.muted';
 let muteChanged=false;
@@ -879,3 +876,126 @@ function promptGranny(){
 window.addEventListener('pointerdown',()=>deferNag(),true);
 document.addEventListener('visibilitychange',()=>deferNag());
 deferNag();
+
+// Cover coordinates match the 910 × 1728 painting.
+function animateCover(art){
+ if(home.hidden)return;
+ const layer=byId('coverMotion'), c=layer.getContext('2d');
+ const {sin,cos,PI}=Math;
+ function glow(x,y,r,color,alpha){
+  const g=c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,color);g.addColorStop(1,'transparent');
+  c.globalAlpha=alpha;c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
+ }
+ function light(t){
+  c.save();c.globalCompositeOperation='screen';
+  glow(851,405,101,'#ffb435',.32+.08*sin(4*t)+.04*sin(9*t));
+  glow(470,585,308,'#ffbd4b',.1+.085*sin(1.7*t));
+  for(const [x,y,phase] of [[260,382,0],[694,831,2.2],[463,274,4],[785,1164,3.1],[128,1336,5]]){
+   const k=Math.max(0,cos(t+phase))**16;
+   glow(x,y,48,'#ffb338',k*.85);
+   c.save();c.translate(x,y);c.rotate(.22*sin(t));
+   for(let j=0;j<2;j++){
+    c.rotate(PI/2);c.scale(1,.09);glow(0,0,31,'#fffada',k);c.scale(1,1/.09);
+   }
+   c.restore();
+  }
+  c.save();c.beginPath();c.arc(454,661,293,0,PI*2);c.clip();
+  const x=(t+1)%7*340-300;
+  const shine=c.createLinearGradient(x,600,x+208,681);
+  shine.addColorStop(0,'transparent');shine.addColorStop(.55,'#fff0ad');shine.addColorStop(1,'transparent');
+  c.globalAlpha=.17;c.fillStyle=shine;c.fillRect(150,360,610,600);
+  for(let i=0;i<39;i++){
+   const u=(t*.085+i*.618)%1;
+   const px=195+i*137%515+14*sin(t+i),py=925-u*520;
+   glow(px,py,4+i%6,'#ffb329',.67*sin(PI*u));
+   glow(px,py,2.6,'#fffbc0',sin(PI*u));
+  }
+  c.restore();c.restore();
+ }
+ function steam(t){
+  c.save();c.globalCompositeOperation='screen';
+  for(let i=0;i<72;i++){
+   const u=(i/72+t*.32)%1;
+   const x=398+u*56+(10+12*u)*sin(14*u-.95*t)+7*sin(26*u-2*t+i%3);
+   glow(x,1009-u*203,12+u*28,'#fff0cf',.105*sin(PI*u)**.6);
+  }
+  c.restore();
+ }
+ // The upper lid closes quickly, then opens more slowly.
+ function lid(x,y,w,h,angle,k){
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(w,h);
+  const edge=-1.45+2.65*k;
+  const skin=c.createLinearGradient(0,-1,0,.65);
+  skin.addColorStop(0,'#743119');skin.addColorStop(.45,'#be6031');skin.addColorStop(1,'#ee9955');
+  c.beginPath();c.moveTo(-1,0);c.quadraticCurveTo(0,-1.68,1,0);
+  c.quadraticCurveTo(0,edge,-1,0);c.fillStyle=skin;c.fill();
+  c.beginPath();c.moveTo(-1.07,-.03);c.quadraticCurveTo(0,edge,1,0);
+  c.quadraticCurveTo(0,edge+.52,-1.07,-.03);c.fillStyle='#391609';c.fill();
+  c.restore();
+ }
+ function blink(t){
+  const u=t%13;
+  for(const start of [1.5,5.9,6.32,11]){
+   const d=u-start;
+   if(d<0||d>.29)continue;
+   const k=Math.min(1,d/.085,(.29-d)/.16);
+   lid(254,920,27,12,-.2,k);lid(319,899,16,12,-.52,k);
+  }
+ }
+ // Project narrow paper strips around the diagonal spine. The outer
+ // edge leads the fold and the page casts a moving shadow below it.
+ function page(t){
+  const p=((t+4.3)%7)/1.85;
+  if(p>=1)return;
+  const a=PI*p*p*(3-2*p),lift=sin(a);
+  c.save();c.globalAlpha=Math.min(1,p*10,(1-p)*9);
+  function point(u){
+   const b=a+.45*lift*u;
+   return [687+u*(126*cos(b)+4)-22*u*sin(b),1450+u*(20*cos(b)-7)-121*u*sin(b)-12*sin(PI*u)];
+  }
+  c.save();c.transform(1,.15,-.95,1,687,1450);
+  glow(64*cos(a),-42,74,'#431a06',.48*lift);c.restore();
+  for(let i=0;i<100;i++){
+   const u=i/100,[x,y]=point(u),[X,Y]=point(u+.01);
+   const back=a+.9*lift*u>PI/2;
+   c.save();
+   c.transform((X-x)*1.32,(Y-y)*1.32, .91,-.95,x,y);
+   // Paint the illustrated side from the existing open book.
+   c.beginPath();c.rect(0,0,1,98);c.clip();
+   c.fillStyle='#efbb76';c.fillRect(0,0,1,98);
+   const sx=back?685-114*u:692+122*u;
+   const sy=1439+(back?-21:17)*u-9*sin(PI*u);
+   const dx=back?-1.14:1.22,dy=back?-.21:.17;
+   const tx=back?.87+.34*u:.87-.22*u,ty=back?-.78+.19*u:-.78-.09*u;
+   const det=ty*dx-tx*dy;
+   c.transform(ty/det,-dy/det,-tx/det,dx/det,0,0);
+   c.drawImage(art,-sx,-sy);
+   c.restore();
+   c.save();c.transform((X-x)*1.35,(Y-y)*1.35,.91,-.95,x,y);
+   c.fillStyle=back?'rgba(255,222,150,.24)':'rgba(91,35,7,'+(.32*lift)+')';
+   c.fillRect(0,0,1,98);c.restore();
+  }
+  c.restore();
+ }
+ // Feather the new instruction into the wood grain beneath it.
+ for(let i=0;i<12;i++){
+  c.globalAlpha=1/(12-i);
+  c.drawImage(art,276+i,1628+i,360-2*i,66-2*i,276+i,1566+i,360-2*i,66-2*i);
+ }
+ c.textAlign='center';c.fillStyle='#ffda98';c.font='30px KaiTi, STKaiti, serif';
+ c.fillText('轻 触 画 面　 入 铺 寻 方',455,1610,307);
+ const epoch=performance.now();
+ let last=-100;
+ function tick(now){
+  if(home.hidden)return;
+  if(!reducedMotion)requestAnimationFrame(tick);
+  if(now-last<30)return;
+  last=now;
+  const t=(now-epoch)/1000;
+  c.clearRect(0,0,910,1540);
+  if(!reducedMotion){light(t);steam(t);blink(t);page(t);}
+ }
+ tick(epoch);
+}
+imageReady(byId('coverArt')).then(()=>animateCover(byId('coverArt'))).catch(()=>{});

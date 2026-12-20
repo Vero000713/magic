@@ -80,8 +80,6 @@ header{display:none}
 #frame.landing #toggle[aria-pressed="false"]::after{content:"";position:absolute;top:48%;right:12%;bottom:48%;left:12%;background:#fff3ba;box-shadow:0 1px 3px #471506;transform:rotate(-45deg)}
 #home button:active{background:rgba(255,218,121,0.200);box-shadow:inset 0 0 calc(var(--u) * 2) #ffce66}
 #home button:focus-visible,#toggle:focus-visible{outline:2px solid #fff6cc}
-@media(prefers-reduced-motion:no-preference){#home.leaving{animation:depart .32s ease-in forwards}}
-@keyframes depart{to{opacity:0;transform:scale(1.05)}}
 /* Keep the illustrated scene above the controls. */
 #home::before{content:"";position:absolute;top:74%;right:0;bottom:0;left:0;pointer-events:none;background:linear-gradient(transparent,#33100c 5%,#481913 50%,#27100e)}
 #home #begin,#home #homeBook{display:flex;align-items:center;justify-content:center;font-family:"Songti SC","STSong",serif;color:#ffebae;letter-spacing:.1em;text-shadow:0 calc(var(--u) * .35) calc(var(--u) * .55) #4d0d04}
@@ -229,11 +227,6 @@ button:focus{outline:2px solid #fff6cc}
 #frame.landing #toggle{left:1.7%;top:.65%;width:8.5%;height:calc(var(--u)*8.5);z-index:13;box-shadow:none}
 #frame.landing #toggle[aria-pressed=false]:after{top:47%;left:2%;right:2%}
 #frame.landing #toggle svg{visibility:hidden}
-#home.leaving #begin,#home.leaving #bootStatus{visibility:hidden}
-@media(prefers-reduced-motion:no-preference){
- #home.leaving{animation:mirrorTravel .75s cubic-bezier(.46,.04,.77,.54) forwards;pointer-events:none;will-change:transform,opacity}
- @keyframes mirrorTravel{0%{transform:scale(1);opacity:1}58%{transform:scale(2.6);opacity:.99}83%{opacity:.75}100%{transform:scale(5.2);opacity:0}}
-}
 /* One-time tutorial: does not change recipe, uses existing transparent material. */
 #tutorial{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 #tutorial[hidden]{display:none}
@@ -252,8 +245,9 @@ button:focus{outline:2px solid #fff6cc}
 <body><main id="stage"><div id="frame" class="landing">
 <section id="home" aria-label="照夜作坊">
 <img id="coverArt" src="./assets/home.webp" fetchpriority="high" alt="照夜作坊 · 选齐八味，帮我恢复容貌">
+<canvas id="coverMotion" width="910" height="1728" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></canvas>
 <p id="bootStatus" role="status">正在准备作坊… 若长时间未就绪，请退出重进。</p>
-<button disabled id="begin" aria-label="轻触铜镜，进入作坊"></button>
+<button disabled id="begin" aria-label="轻触画面，进入作坊"></button>
 </section>
 <audio id="music" loop preload="metadata" src="./assets/music.mp3"></audio><button id="toggle" aria-label="关闭声音" aria-pressed="true" data-sound="on"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="sound-note" fill="currentColor"><path d="M13 7.8L25 4v18.1a4.8 4.8 0 1 1-3-4.4V10l-6 1.9v13a4.8 4.8 0 1 1-3-4.4z"/></g><g class="sound-off" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7.5 7.5l17 17M24.5 7.5l-17 17"/></g></svg></button><canvas id="game" width="800" height="1540" aria-label="将货架上的材料拖到缸口，松手后自动倒入"></canvas><div id="tutorial" hidden aria-hidden="true"><p id="dragHint">按住材料，拖至缸口松手</p><div id="tutorialDemo"><img src="./assets/shop/0-0.webp" alt=""><span class="tutorialFinger">☝</span></div></div>
 <button id="tips" aria-label="玩法提示" aria-expanded="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f4cb85" d="M32 1Q38 9 49 7Q50 14 57 15Q55 25 63 32Q55 39 57 49Q49 50 49 57Q39 55 32 63Q25 55 15 57Q14 50 7 49Q9 39 1 32Q9 25 7 15Q14 14 15 7Q25 9 32 1"/><circle cx="32" cy="32" r="25" fill="#753025" stroke="#542418" stroke-width="2"/><circle cx="32" cy="32" r="22" fill="none" stroke="#dfab64"/><path d="M24 26C24 15 42 16 40 26C39 31 32 31 32 36" fill="none" stroke="#ffe6ad" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="44" r="3" fill="#ffe6ad"/></svg></button><div id="help" hidden>拖到缸口松手，或点材料再点缸口</div><div id="notice" role="status" hidden></div>
