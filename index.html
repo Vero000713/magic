@@ -240,21 +240,15 @@ button:focus{outline:2px solid #fff6cc}
 #actions #again{position:relative;left:auto;bottom:auto;width:auto;height:100%;border:0;border-radius:0;background:none;font:bold calc(var(--u) * 3.6) "Zhaoye Calligraphy",serif;color:inherit}
 #scene #dialog{border:0;background:none;box-shadow:none;text-shadow:0 2px 5px #301407}
 #replayFollow{position:absolute;top:89%;left:7%;width:86%;margin:0;color:#ffe1a2;font-size:calc(var(--u)*3.4);text-shadow:0 2px 4px #2d140a}
-@media(max-aspect-ratio: 4/5){#stage{padding-bottom:0}}
 #drinkPortrait{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
 #drinkPortrait:not([hidden]) + #actor{visibility:hidden}
 #tutorialDemo::after{content:"";position:absolute;left:24%;right:24%;bottom:-3%;height:21%;border:1px solid #f6d288;border-radius:50%;box-shadow:0 0 7px #ffd27c;opacity:.8}
 @font-face{font-family:"Zhaoye Calligraphy";src:url("./assets/zhaoye-calligraphy.woff") format("woff");font-weight:400;font-display:swap}
 #frame{font-family:"Zhaoye Calligraphy",serif}
 #frame button,#frame p,#frame h1,#frame h2,#frame h3,#frame header,#frame [role="status"]{font-family:"Zhaoye Calligraphy",serif}
-#stage{position:fixed;top:0;right:0;bottom:0;left:0;height:auto;width:auto;padding:0}
-#frame{height:100%;max-height:none}
 #scene.shown #dialog{bottom:23%}
-#safeAreaProbe{position:absolute;visibility:hidden;pointer-events:none;padding-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px);padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
-#actions{top:calc(81.8% - var(--result-bottom-lift,0px))}
-#replayFollow{top:calc(89% - var(--result-bottom-lift,0px))}
 </style></head>
-<body><main id="stage"><div id="safeAreaProbe" aria-hidden="true"></div><div id="frame" class="landing">
+<body><main id="stage"><div id="frame" class="landing">
 <section id="home" aria-label="照夜作坊">
 <img style="visibility:hidden" id="coverArt" src="./assets/home.webp" fetchpriority="high" alt="照夜作坊 · 轻触画面，入铺寻方">
 <canvas id="coverMotion" width="910" height="1728" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></canvas>

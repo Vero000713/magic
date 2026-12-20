@@ -636,29 +636,11 @@ window.addEventListener('pagehide',()=>stopLine());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLine()});
 
 const home=byId('home'),frameEl=byId('frame');
-let nativeSafeBottom=0;
-let recipeTrayLift=0;
-function updateBottomLayout(){
- const height=frameEl.clientHeight;
- if(!height)return;
- const cssBottom=parseFloat(getComputedStyle(byId('safeAreaProbe')).paddingBottom)||0;
- const bottom=Math.min(height*.15,Math.max(cssBottom,nativeSafeBottom));
- // Preserve the wood backdrop and only move controls when their existing margin is insufficient.
- recipeTrayLift=Math.max(0,bottom*1540/height-12);
- frameEl.style.setProperty('--result-bottom-lift',Math.max(0,bottom-height*.065)+'px');
-}
 function fitFrame(){
- const stage=byId('stage');
- const w=stage.clientWidth,h=stage.clientHeight;
- const portrait=w<=h*.8;
- const size=Math.max(1,portrait?w:Math.min(w,h/1.68));
- frameEl.style.maxWidth='none';
- frameEl.style.maxHeight='none';
- frameEl.style.width=size+'px';
- frameEl.style.height=h+'px';
- frameEl.style.setProperty('--u',size/100+'px');
- updateBottomLayout();
- render();
+ const stage=byId('stage'),style=getComputedStyle(stage);
+ const w=stage.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0),h=stage.clientHeight-(parseFloat(style.paddingTop)||0)-(parseFloat(style.paddingBottom)||0);
+ const size=Math.max(1,Math.min(w,h/1.68));
+ const tall=Math.min(h,size*2.35);frameEl.style.maxWidth='none';frameEl.style.maxHeight='none';frameEl.style.width=size+'px';frameEl.style.height=tall+'px';frameEl.style.setProperty('--u',size/100+'px');
 }
 fitFrame();window.addEventListener('resize',fitFrame);
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fitFrame);
@@ -770,7 +752,6 @@ function draw(now){
  }
  pool();
  if(stir){const q=Math.max(0,Math.min(1,(now-stir)/1900));mixPotion(q);if(q>=1){stir=0;reveal()}render()}
- ctx.save();ctx.translate(0,-recipeTrayLift);
  panel(605,856,778,132,23,'#5d3d27','#261b14','#d4a368');
  round(611,862,766,120,19);
  ctx.lineWidth=1.5;ctx.strokeStyle='#987048';ctx.stroke();
@@ -784,7 +765,6 @@ function draw(now){
  const filled=recipe.every(Boolean);
  panel(1220,866,153,112,13,filled?'#b47739':'#6d523a',filled?'#75411f':'#49301f','#d6a166');
  paint(ladleSprite,1260,872,67,49);shopLabel('开始搅拌',1297,948,26,'#fff3ce');
- ctx.restore();
  if(selected)ring();
  if(dragged){
   if(overVat(dragged.x,dragged.y))ring();
@@ -862,8 +842,7 @@ canvas.addEventListener('pointerdown',e=>{
  // The previous pour has committed, so a new grab can interrupt the return.
  if(animation&&animation.landed)animation=null;
  const [x,y]=point(e);
- const trayY=y+recipeTrayLift;
- if(trayY>=recipeTray.top&&trayY<=recipeTray.bottom&&x>=recipeTray.left&&x<recipeTray.left+recipeTray.cell*labels.length){
+ if(y>=recipeTray.top&&y<=recipeTray.bottom&&x>=recipeTray.left&&x<recipeTray.left+recipeTray.cell*labels.length){
   const g=Math.floor((x-recipeTray.left)/recipeTray.cell);
   announce(recipe[g]?labels[g]+' · '+recipe[g].name:'尚缺'+labels[g]+'材料');
   render();return;
@@ -873,7 +852,7 @@ canvas.addEventListener('pointerdown',e=>{
  }
  const item=hitTest(x,y);
  if(!item){
-  if(x>1220&&x<1376&&trayY>=856&&trayY<=988){if(recipe.every(Boolean)){warmEnding();stir=performance.now();render();}else{
+  if(x>1220&&x<1376&&y>=856&&y<=988){if(recipe.every(Boolean)){warmEnding();stir=performance.now();render();}else{
    const missing=labels.filter((_,g)=>!recipe[g]);
    announce(missing.length===labels.length?'先从八类材料中各选一件':'还缺'+missing.join('、'));
   }}
@@ -1061,17 +1040,7 @@ const storageInit=(async function(){
 async function avoidNativeMenu(){
  try{
   const mt=await getMiniToolForClient(9490,['getWindowInfo']);if(!mt)return;
-  const info=await bridgeTimeout(mt.getWindowInfo());
-  if(!info)return;
-  const safe=info.safeArea;
-  const height=info.windowHeight;
-  // The safe rectangle is already relative to the container, not the physical screen.
-  nativeSafeBottom=safe&&Number.isFinite(height)&&Number.isFinite(safe.bottom)&&
-   safe.bottom>0&&safe.bottom<=height&&safe.height>0
-   ? Math.max(0,Math.min(height,byId('stage').clientHeight)-safe.bottom):0;
-  updateBottomLayout();
-  render();
-  if(!info.menuButtons)return;
+  const info=await bridgeTimeout(mt.getWindowInfo());if(!info||!info.menuButtons)return;
   const b=info.menuButtons,c=b.capsule;
   const rects=c&&c.width>0&&c.height>0?[c]:[b.back,b.me,b.share].filter(function(r){return r&&r.width>0&&r.height>0;});
   const fr=frameEl.getBoundingClientRect(),tr=tips.getBoundingClientRect();
@@ -1081,16 +1050,7 @@ async function avoidNativeMenu(){
   }
  }catch(error){}
 }
-let windowInfoTimer;
-function refreshContainerWindow(){
- clearTimeout(windowInfoTimer);
- windowInfoTimer=setTimeout(avoidNativeMenu,120);
-}
-window.addEventListener('load',function(){setTimeout(stageWarm,250);refreshContainerWindow();},{once:true});
-window.addEventListener('resize',refreshContainerWindow);
-document.addEventListener('visibilitychange',()=>{
- if(!document.hidden)refreshContainerWindow();
-});
+window.addEventListener('load',function(){setTimeout(stageWarm,250);avoidNativeMenu();},{once:true});
 
 // Two small transparent canvases keep idle animation separate from the shelves.
 function effectLayer(width,height,top,left){
