@@ -338,7 +338,7 @@ function panel(x,y,w,h,r,a,b,edge){
  round(x,y,w,h,r);const grad=ctx.createLinearGradient(0,y,0,y+h);grad.addColorStop(0,a);grad.addColorStop(1,b);ctx.fillStyle=grad;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=edge;ctx.stroke();
 }
 function label(str,x,y,n,c){
- ctx.font='bold '+n+'px serif';ctx.textAlign='center';ctx.fillStyle=c;ctx.fillText(str,x,y)
+ ctx.font='bold '+n+'px "Zhaoye Calligraphy",serif';ctx.textAlign='center';ctx.fillStyle=c;ctx.fillText(str,x,y)
 }
 const wood=load('./assets/shop/wood.webp');
 wood.onload=render;
@@ -367,7 +367,7 @@ function layoutItems(){
 }
 layoutItems();
 function shopLabel(text,x,y,n,color){
- ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.font='bold '+n+'px KaiTi,STKaiti,"Noto Serif CJK SC",serif';ctx.fillText(text,x,y);ctx.restore();
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.font='bold '+n+'px "Zhaoye Calligraphy",serif';ctx.fillText(text,x,y);ctx.restore();
 }
 // Both scenes use the same four cloth panels, rendered once at cover resolution.
 // Each cloth hangs from its own loops, with open space between panels.
@@ -405,7 +405,7 @@ function makeBanner(letter){
   outline(inset);b.strokeStyle=color;b.lineWidth=width;b.stroke();
  }
  b.textAlign='center';b.textBaseline='middle';
- b.font='bold 100px KaiTi, STKaiti, "Noto Serif CJK SC", serif';
+ b.font='bold 100px "Zhaoye Calligraphy",serif';
  b.fillStyle='#4e2716';b.fillText(letter,82,100,120);
  b.translate(82,178);
  b.strokeStyle='#ad7731';b.lineWidth=1.7;
@@ -424,7 +424,13 @@ function makeBanner(letter){
  }
  return sheet;
 }
-const banners=Array.from('照夜作坊',makeBanner);
+let banners=Array.from('照夜作坊',makeBanner);
+const fontReady=document.fonts&&document.fonts.load
+ ? document.fonts.load('30px "Zhaoye Calligraphy"').then(()=>{
+  banners=Array.from('照夜作坊',makeBanner);
+  render();
+ }).catch(()=>{})
+ : Promise.resolve();
 function drawBanners(c,x,y,width,t){
  c.save();c.translate(x,y);c.scale(width/760,width/760);
  const rod=c.createLinearGradient(0,9,0,25);
@@ -907,11 +913,11 @@ async function souvenirDataUrl(){
  g.drawImage(sources[0],0,0,c.width,c.height);
  const portrait=byId('portrait');const top=parseFloat(portrait.style.top)/100;
  g.drawImage(sources[1],c.width*.1,c.height*top,c.width*.8,c.height*(80/192.5));
- g.textAlign='center';g.textBaseline='middle';g.font='bold '+(cast[i][0].length>5?30:37)+'px serif';
+ g.textAlign='center';g.textBaseline='middle';g.font='bold '+(cast[i][0].length>5?30:37)+'px "Zhaoye Calligraphy",serif';
  g.fillStyle='#ffe5ac';g.shadowColor='#4a1107';g.shadowBlur=3;g.fillText(cast[i][0],320,94,274);g.shadowBlur=0;
  g.shadowColor='#321508';g.shadowBlur=4;
- g.fillStyle='#ffe1a2';g.font='23px serif';g.fillText(cast[i][1],320,1078,510);
- g.shadowBlur=0;g.font='23px serif';g.fillText('照夜作坊 · 变身留影',320,1170);
+ g.fillStyle='#ffe1a2';g.font='23px "Zhaoye Calligraphy",serif';g.fillText(cast[i][1],320,1078,510);
+ g.shadowBlur=0;g.font='23px "Zhaoye Calligraphy",serif';g.fillText('照夜作坊 · 变身留影',320,1170);
  const data=c.toDataURL('image/jpeg',.89);
  if(!data||data==='data:,')throw new Error('图片导出失败');
  return data;
@@ -1165,7 +1171,7 @@ function animateCover(art){
   c.globalAlpha=1/(12-i);
   c.drawImage(art,276+i,1628+i,360-2*i,66-2*i,276+i,1566+i,360-2*i,66-2*i);
  }
- c.textAlign='center';c.fillStyle='#ffda98';c.font='30px KaiTi, STKaiti, serif';
+ c.textAlign='center';c.fillStyle='#ffda98';c.font='30px "Zhaoye Calligraphy",serif';
  c.fillText('轻 触 画 面　 入 铺 寻 方',455,1610,307);
  const epoch=performance.now();
  let last=-100;
@@ -1183,4 +1189,4 @@ function animateCover(art){
  tick(epoch);
  art.style.visibility='visible';
 }
-imageReady(byId('coverArt')).then(()=>animateCover(byId('coverArt'))).catch(()=>{byId('coverArt').style.visibility='visible'});
+Promise.all([imageReady(byId('coverArt')),Promise.race([fontReady,pause(900)])]).then(()=>animateCover(byId('coverArt'))).catch(()=>{byId('coverArt').style.visibility='visible'});
