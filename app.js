@@ -216,7 +216,7 @@ function place(k){
  const portrait=byId('portrait');
  portrait.style.width='80%';
  portrait.style.left='10%';
- portrait.style.top=(top+(94-80)*800/1540*feet+(k===0?80*800/1540*(1-341/352):0)).toFixed(2)+'%';
+ portrait.style.top=(top+(94-80)*800/1540*feet+(k===0?80*800/1540*(1-341/352):k===5?80*800/1540*(.972-307/312):0)).toFixed(2)+'%';
  byId('shade').style.width=(width*80/94).toFixed(2)+'%';
 }
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
@@ -232,6 +232,7 @@ function setTitle(label){
 }
 async function prepareActor(k){
  place(k);
+ actor.dataset.frames=k===5?'16':'12';
  actor.style.animationDuration=k===0?'2.4s':'';
  actor.src=movies[k];
  if(actor.decode)await actor.decode().catch(()=>{});
@@ -243,14 +244,21 @@ async function reveal(){
  book.hidden=true;byId('record').hidden=true;tips.hidden=true;again.hidden=true;saveImg.hidden=true;shareBtn.hidden=true;
  scene.className='loading';
  setTitle('试一口');dialog.textContent='可别把我变成妖怪！';
- load(movies[i]);
+ // Decode both textures before use. The new character cannot flash through the closed doors.
+ const upcoming=load(movies[i]);
+ const nextReady=upcoming.decode?upcoming.decode().catch(()=>{}):Promise.resolve();
  await prepareActor(5);
- scene.className='drink';scene.hidden=false;
+ scene.className='sip-ready';scene.hidden=false;
+ await pause(220);
  sayLine(5,dialog.textContent,'sip');
- await waitMotion(actor,'sip',1980);
+ // Give the line time to begin with the bowl down, then raise it smoothly.
+ await pause(reducedMotion?180:1050);
+ scene.className='drink';
+ await waitMotion(actor,'sip16',1600);
  const door=scene.querySelector('#doors i');
  scene.classList.add('sealed');
  await waitMotion(door,'transform',540);
+ await nextReady;
  await prepareActor(i);
  setTitle(cast[i][0]);dialog.textContent=cast[i][1];
  await pause(180);
@@ -820,6 +828,7 @@ function promptGranny(){
 window.addEventListener('pointerdown',()=>deferNag(),true);
 document.addEventListener('visibilitychange',()=>deferNag());
 deferNag();
+
 
 
 

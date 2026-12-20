@@ -140,6 +140,14 @@ header{display:none}
 #toggle svg{width:69%;height:69%;display:block;pointer-events:none;overflow:visible}
 #toggle[data-sound="on"] .sound-off,#toggle[data-sound="off"] .sound-note{display:none}
 #frame.landing #toggle svg{visibility:hidden}
+
+/* A stable entry, then the 16-frame one-shot sip. No circular reveal or bright overlay. */
+#scene{animation:sipStageIn .22s ease-out}
+@keyframes sipStageIn{from{opacity:0}to{opacity:1}}
+#scene.sip-ready #actor{animation:none;transform:translateY(0)}
+#actor[data-frames="16"]{height:1600%}
+#scene.drink #actor[data-frames="16"]{animation:sip16 1.6s steps(15,end) 1 forwards}
+@keyframes sip16{to{transform:translateY(-93.75%)}}
 </style></head>
 <body><main id="stage"><div id="frame" class="landing">
 <section id="home" aria-label="照夜作坊">
@@ -167,5 +175,6 @@ header{display:none}
 <button id="follow" hidden aria-label="关注作者"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20a7 6 0 0 1 14 0M19 7v6m-3-3h6"/></svg>关注</button>
 <button id="reward" hidden aria-label="赞赏作者"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v4H3zM5 14v7h14v-7M12 10v11M12 10C-3 7 9-3 12 10C27 7 15-3 12 10Z"/></svg>赞赏</button>
 </div><button id="again" hidden>再配一炉</button><div id="doors" aria-hidden="true"><i></i><i></i></div></section><section id="album" hidden><h2>照夜图鉴<span id="count"></span></h2><div id="grid"></div><p id="detail"></p><p id="save"></p><button id="back">返回</button></section></div></main><script src="./app.js"></script></body></html>
+
 
 
