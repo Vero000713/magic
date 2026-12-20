@@ -238,8 +238,40 @@ async function prepareActor(k){
  actor.src=characterAsset(k);
  await imageReady(actor).catch(()=>{});
 }
+// Blend adjacent painted poses and settle the portrait around its feet.
+function playDrink(){
+ const layer=byId('drinkPortrait');
+ const c=layer.getContext('2d');
+ if(!c)return waitMotion(actor,'sip16',1850);
+ layer.hidden=false;
+ return new Promise(resolve=>{
+  const start=performance.now(),length=1820;
+  function drawFrame(now){
+   const progress=Math.min(1,(now-start)/length);
+   const pose=progress<.36?10*(1-Math.cos(Math.PI*progress/.36))/2:
+    progress<.57?10:10+5*(1-Math.cos(Math.PI*(progress-.57)/.43))/2;
+   const first=Math.floor(pose),next=Math.min(15,first+1);
+   const tile=actor.naturalWidth/4;
+   c.clearRect(0,0,624,624);
+   c.save();
+   c.translate(312,614);
+   const lift=reducedMotion?0:Math.sin(Math.PI*progress);
+   c.rotate(-.022*lift);c.scale(1+.018*lift,1+.018*lift);
+   function paintPose(i,opacity){
+    c.globalAlpha=opacity;
+    c.drawImage(actor,(i%4)*tile,Math.floor(i/4)*tile,tile,tile,-312,-614,624,624);
+   }
+   paintPose(first,1);
+   if(next!==first)paintPose(next,pose-first);
+   c.restore();
+   if(progress<1)requestAnimationFrame(drawFrame);
+   else resolve();
+  }
+  requestAnimationFrame(drawFrame);
+ });
+}
 function abortReveal(){
- stopLine();scene.hidden=true;scene.className='';actor.removeAttribute('src');tips.hidden=false;
+ stopLine();byId('drinkPortrait').hidden=true;scene.hidden=true;scene.className='';actor.removeAttribute('src');tips.hidden=false;
  currentEnding=-1;announce('素材加载失败，请再点一次开始搅拌');render();
 }
 async function reveal(){
@@ -249,7 +281,7 @@ async function reveal(){
  tips.hidden=true;again.hidden=true;saveImg.hidden=true;shareBtn.hidden=true;
  byId('replayFollow').hidden=true;
  scene.className='loading';
- setTitle('试一口');dialog.textContent='可别把我变成妖怪！';
+ setTitle('');dialog.textContent='可别把我变成妖怪！';
  // Decode both textures before use. The new character cannot flash through the closed doors.
  const nextReady=warm(characterAsset(i));
  const prepped=await Promise.race([stageWarm(),pause(8000).then(()=>null)]);
@@ -258,12 +290,13 @@ async function reveal(){
  // Drink immediately on entry. Voice and the one-shot atlas begin together.
  scene.className='drink';scene.hidden=false;
  sayLine(5,dialog.textContent,'sip');
- await waitMotion(actor,'sip16',1850);
+ await playDrink();
  const door=scene.querySelector('#doors');
  scene.classList.add('sealed');
  await waitMotion(door,'opacity',540);
  const next=await Promise.race([nextReady,pause(5000).then(()=>null)]);
  if(!next){abortReveal();return}
+ byId('drinkPortrait').hidden=true;
  await prepareActor(i);
  setTitle(cast[i][0]);dialog.textContent=cast[i][1];
  await nextPaint();
@@ -544,7 +577,7 @@ function fitFrame(){
  const stage=byId('stage'),style=getComputedStyle(stage);
  const w=stage.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0),h=stage.clientHeight-(parseFloat(style.paddingTop)||0)-(parseFloat(style.paddingBottom)||0);
  const size=Math.max(1,Math.min(w,h/1.68));
- const tall=Math.min(h,size*2.35);frameEl.style.maxWidth='none';frameEl.style.maxHeight='none';frameEl.style.width=size+'px';frameEl.style.height=tall+'px';frameEl.style.setProperty('--u',size/100+'px');
+ const tall=w<h?h:Math.min(h,size*2.35);frameEl.style.maxWidth='none';frameEl.style.maxHeight='none';frameEl.style.width=size+'px';frameEl.style.height=tall+'px';frameEl.style.setProperty('--u',size/100+'px');
 }
 fitFrame();window.addEventListener('resize',fitFrame);
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fitFrame);
@@ -979,21 +1012,19 @@ function hearth(t){
  warmGlow(c,440+15*Math.sin(t*1.6),487,296,37,'#fa721d',.36*flicker);
  warmGlow(c,399,475,183,50,'#ff7819',.35*flicker);
  warmGlow(c,363,330,170,108,'#d19559',.17*flicker);
- for(let i=0;i<10;i++){
-  const x=318+i*18,base=497-5*Math.cos(i);
-  const height=9+18*Math.pow(.5+.5*Math.sin(t*(8+i*.17)+i*2.3),2);
-  const bend=8*Math.sin(t*6+i);
-  const flame=c.createLinearGradient(x,base-height,x,base);
-  flame.addColorStop(0,'#fb4f0900');flame.addColorStop(.42,'#ff6d1cc9');flame.addColorStop(1,'#ffd775');
-  c.fillStyle=flame;c.beginPath();c.moveTo(x-11,base);
-  c.bezierCurveTo(x-12,base-height*.54,x+bend,base-height*.57,x+bend,base-height);
-  c.bezierCurveTo(x+bend+4,base-height*.42,x+13,base-7,x+10,base);c.fill();
+ // Keep the painted fire bed, with soft moving embers and heat above it.
+ for(let i=0;i<13;i++){
+  const age=(t*(.33+i%3*.08)+i*.618)%1;
+  const x=318+i*13+age*9*Math.sin(i+t),y=499-age*(11+i%4*4);
+  warmGlow(c,x,y,2+age*3,2+age*3,'#ff993d',.63*Math.sin(Math.PI*age));
  }
- for(let i=0;i<45;i++){
-  const age=(i/45+t*.36)%1;
-  const x=399+Math.sin(i*2.4)*112+age*(36+23*Math.sin(t-age*5));
-  const y=161-age*140;
-  warmGlow(c,x,y,12+age*29,10+age*23,'#ffebd5',.16*Math.sin(Math.PI*age)*flicker);
+ // Several plumes rise across the opening and spread as they cool.
+ for(let i=0;i<68;i++){
+  const age=(i/68+t*.23)%1;
+  const plume=i%5-2;
+  const x=400+plume*(50+age*16)+age*27*Math.sin(t-age*5+plume);
+  const y=164-age*(150+plume*8);
+  warmGlow(c,x,y,15+age*39,8+age*22,'#edd9c4',.14*Math.sin(Math.PI*age)*flicker);
  }
  c.globalCompositeOperation='source-over';
 }
