@@ -176,39 +176,48 @@ const saveImg=byId('saveImg'),shareBtn=byId('shareBtn'),rewardBtn=byId('reward')
 let currentEnding=-1;
 const album=byId('album'),book=byId('book'),grid=byId('grid'),detail=byId('detail');
 const storageKey='zhaoye.discoveries.11';
+const characterAsset=k=>k===5?movies[5]:'./assets/hd/'+k+'.webp';
 let found={},persistent=true;
 try{found=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{persistent=false}
 function remember(i){
  found[i]=recipe.map(o=>o.name);
  try{localStorage.setItem(storageKey,JSON.stringify(found))}catch{persistent=false}
 }
+// The album uses the actual full-body character silhouette, not a generic question mark.
 function browse(){
  if(dragged||animation||stir||(!scene.hidden&&!scene.classList.contains('shown')))return;
  help.hidden=true;
  stopLine();album.hidden=false;
  grid.replaceChildren();
- const count=order.filter(i=>found[i]).length;
- byId('count').textContent=count+' / 20';
- detail.textContent=count===20?'二十种模样，终于都见过啦。':'点问号看线索，点已收集的角色查配方。';
- byId('save').textContent=persistent?'配方记在当前浏览器中':'当前环境仅能保留本次记录';
+ const records=found;
+ const count=order.filter(i=>records[i]).length;
+ byId('count').textContent='已收集 '+count+'/20';
+ byId('progressFill').style.width=(count/20*100)+'%';
+ byId('progressTrack').setAttribute('aria-valuenow',String(count));
+ byId('detailTitle').textContent='配方线索';
+ detail.textContent=count===20?'二十种模样，终于都见过啦。':'点选剪影查看线索，点亮的牌可重温配方。';
+ byId('save').hidden=persistent;
+ byId('save').textContent=persistent?'':'当前环境仅能保留本次记录';
  for(const [j,i] of order.entries()){
- const cell=document.createElement('button'),known=!!found[i];
- cell.className=known?'known':'';
- const badge=document.createElement('b');
- badge.textContent=known?'✦':'？';
- cell.append(badge,document.createTextNode(known?cast[i][0]:String(j+1).padStart(2,'0')));
- cell.onclick=()=>{
- for(const c of grid.children)c.classList.remove('active');
- cell.classList.add('active');
- const previous=known?found[i].map((name,g)=>items.find(o=>o.g===g&&o.name===name)?.i):-1;
-  const outdated=known&&(!Array.isArray(previous)||previous.some(n=>n===undefined)||resolveRecipe(previous)!==i);
-  detail.textContent=known?(outdated?cast[i][0]+' · 旧版配方已调整；新线索：'+cast[i][2]:cast[i][0]+' · '+found[i].join('、')):'第 '+(j+1)+' 签 · '+cast[i][2];
- };
- grid.append(cell);
+  const cell=document.createElement('button'),known=!!records[i];
+  cell.className=known?'known':'locked';
+  cell.type='button';cell.setAttribute('aria-label',known?cast[i][0]:'未解锁角色 '+(j+1));
+  const pic=document.createElement('img');pic.src=characterAsset(i);pic.alt='';pic.decoding='async';
+  const badge=document.createElement('span');badge.className='cardLabel';badge.textContent=known?cast[i][0]:'？';
+  cell.append(pic,badge);
+  cell.onclick=()=>{
+   for(const c of grid.children){c.classList.remove('active');c.setAttribute('aria-pressed','false')}
+   cell.classList.add('active');cell.setAttribute('aria-pressed','true');
+   const previous=known?records[i].map((name,g)=>items.find(o=>o.g===g&&o.name===name)?.i):[];
+   const outdated=known&&(previous.length!==8||previous.some(n=>n===undefined)||resolveRecipe(previous)!==i);
+   byId('detailTitle').textContent=known?cast[i][0]:'配方线索';
+   detail.textContent=known?(outdated?'旧版配方已调整；新线索：'+cast[i][2]:records[i].join('、')):cast[i][2];
+  };
+  cell.setAttribute('aria-pressed','false');grid.append(cell);
  }
 }
 book.onclick=browse;byId('record').onclick=browse;
-byId('back').onclick=()=>album.hidden=true;
+byId('back').onclick=byId('albumClose').onclick=()=>album.hidden=true;
 function place(k){
  const [top,width]=[[20.21,69],[21.18,49],[21.18,63],[22.3,45],[20.21,58],[21.74,52],[23.27,42],[23.41,54],[22.71,46],[23.41,42],[22.43,46],[22.85,55],[22.99,50],[25.77,56],[22.3,47],[22.57,51],[22.71,42],[23.27,53],[22.71,42],[23.96,54],[25.49,40]][k];
  // 缩小所有角色约 15%，以每个角色原来的脚底位置为锚点，不让角色悬浮。
@@ -216,7 +225,7 @@ function place(k){
  const portrait=byId('portrait');
  portrait.style.width='80%';
  portrait.style.left='10%';
- portrait.style.top=(top+(94-80)*800/1540*feet+(k===0?80*800/1540*(1-341/352):k===5?80*800/1540*(.972-307/312):0)).toFixed(2)+'%';
+ portrait.style.top=(k===5?top+(94-80)*800/1540*feet+80*800/1540*(.972-307/312):top+94*800/1540*feet-80*800/1540*.96).toFixed(2)+'%';
  byId('shade').style.width=(width*80/94).toFixed(2)+'%';
 }
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
@@ -232,9 +241,10 @@ function setTitle(label){
 }
 async function prepareActor(k){
  place(k);
- actor.dataset.frames=k===5?'16':'12';
- actor.style.animationDuration=k===0?'2.4s':'';
- actor.src=movies[k];
+ actor.dataset.frames=k===5?'16':'1';
+ actor.dataset.pose=[3,13,15,18,19,20].includes(k)?'playful':k===0||k===1||k===4?'graceful':'quiet';
+ actor.style.animationDuration='';
+ actor.src=characterAsset(k);
  if(actor.decode)await actor.decode().catch(()=>{});
 }
 async function reveal(){
@@ -245,7 +255,7 @@ async function reveal(){
  scene.className='loading';
  setTitle('试一口');dialog.textContent='可别把我变成妖怪！';
  // Decode both textures before use. The new character cannot flash through the closed doors.
- const upcoming=load(movies[i]);
+ const upcoming=load(characterAsset(i));
  const nextReady=upcoming.decode?upcoming.decode().catch(()=>{}):Promise.resolve();
  await prepareActor(5);
  scene.className='sip-ready';scene.hidden=false;
@@ -715,8 +725,8 @@ function souvenirDataUrl(){
  grad.addColorStop(0,"#5a2018");grad.addColorStop(1,"#2a1410");
  g.fillStyle=grad;g.fillRect(0,0,800,1000);
  if(actor.complete&&actor.naturalWidth&&actor.naturalHeight){
-  let n=Math.round(actor.naturalHeight/actor.naturalWidth);
-  if(!(n>=2&&n<=60))n=12;
+  let n=Number(actor.dataset.frames)||1;
+  if(!(n>=1&&n<=60))n=1;
   const fh=actor.naturalHeight/n,fw=actor.naturalWidth;
   const scale=Math.min(520/fw,560/fh);
   const dw=fw*scale,dh=fh*scale;
@@ -828,8 +838,3 @@ function promptGranny(){
 window.addEventListener('pointerdown',()=>deferNag(),true);
 document.addEventListener('visibilitychange',()=>deferNag());
 deferNag();
-
-
-
-
-
