@@ -238,11 +238,18 @@ async function prepareActor(k){
  actor.src=characterAsset(k);
  await imageReady(actor).catch(()=>{});
 }
-// Blend adjacent painted poses and settle the portrait around its feet.
+// Draw a single painted pose at a time to keep the face and bowl sharp.
 function playDrink(){
  const layer=byId('drinkPortrait');
  const c=layer.getContext('2d');
- if(!c)return waitMotion(actor,'sip16',1850);
+ if(!c||!actor.naturalWidth)return waitMotion(actor,'sip16',1850);
+ const portrait=layer.parentElement.getBoundingClientRect();
+ const density=Math.min(window.devicePixelRatio||1,2);
+ layer.width=Math.max(1,Math.round(portrait.width*density));
+ layer.height=Math.max(1,Math.round(portrait.height*density));
+ c.setTransform(layer.width/624,0,0,layer.height/624,0,0);
+ c.imageSmoothingEnabled=true;
+ if('imageSmoothingQuality' in c)c.imageSmoothingQuality='high';
  layer.hidden=false;
  return new Promise(resolve=>{
   const start=performance.now(),length=1820;
@@ -250,19 +257,14 @@ function playDrink(){
    const progress=Math.min(1,(now-start)/length);
    const pose=progress<.36?10*(1-Math.cos(Math.PI*progress/.36))/2:
     progress<.57?10:10+5*(1-Math.cos(Math.PI*(progress-.57)/.43))/2;
-   const first=Math.floor(pose),next=Math.min(15,first+1);
+   const frame=Math.max(0,Math.min(15,Math.round(pose)));
    const tile=actor.naturalWidth/4;
    c.clearRect(0,0,624,624);
    c.save();
    c.translate(312,614);
    const lift=reducedMotion?0:Math.sin(Math.PI*progress);
    c.rotate(-.022*lift);c.scale(1+.018*lift,1+.018*lift);
-   function paintPose(i,opacity){
-    c.globalAlpha=opacity;
-    c.drawImage(actor,(i%4)*tile,Math.floor(i/4)*tile,tile,tile,-312,-614,624,624);
-   }
-   paintPose(first,1);
-   if(next!==first)paintPose(next,pose-first);
+   c.drawImage(actor,(frame%4)*tile,Math.floor(frame/4)*tile,tile,tile,-312,-614,624,624);
    c.restore();
    if(progress<1)requestAnimationFrame(drawFrame);
    else resolve();
@@ -580,10 +582,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLine()}
 
 const home=byId('home'),frameEl=byId('frame');
 function fitFrame(){
- const stage=byId('stage'),style=getComputedStyle(stage);
- const w=stage.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0),h=stage.clientHeight-(parseFloat(style.paddingTop)||0)-(parseFloat(style.paddingBottom)||0);
- const size=Math.max(1,Math.min(w,h/1.68));
- const tall=w<h?h:Math.min(h,size*2.35);frameEl.style.maxWidth='none';frameEl.style.maxHeight='none';frameEl.style.width=size+'px';frameEl.style.height=tall+'px';frameEl.style.setProperty('--u',size/100+'px');
+ const stage=byId('stage');
+ const w=stage.clientWidth,h=stage.clientHeight;
+ const portrait=w<=h*.8;
+ const size=Math.max(1,portrait?w:Math.min(w,h/1.68));
+ frameEl.style.maxWidth='none';
+ frameEl.style.maxHeight='none';
+ frameEl.style.width=size+'px';
+ frameEl.style.height=h+'px';
+ frameEl.style.setProperty('--u',size/100+'px');
 }
 fitFrame();window.addEventListener('resize',fitFrame);
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fitFrame);
@@ -916,7 +923,7 @@ async function souvenirDataUrl(){
  g.textAlign='center';g.textBaseline='middle';g.font='bold '+(cast[i][0].length>5?30:37)+'px "Zhaoye Calligraphy",serif';
  g.fillStyle='#ffe5ac';g.shadowColor='#4a1107';g.shadowBlur=3;g.fillText(cast[i][0],320,94,274);g.shadowBlur=0;
  g.shadowColor='#321508';g.shadowBlur=4;
- g.fillStyle='#ffe1a2';g.font='23px "Zhaoye Calligraphy",serif';g.fillText(cast[i][1],320,1078,510);
+ g.fillStyle='#ffe1a2';g.font='23px "Zhaoye Calligraphy",serif';g.fillText(cast[i][1],320,1037,510);
  g.shadowBlur=0;g.font='23px "Zhaoye Calligraphy",serif';g.fillText('照夜作坊 · 变身留影',320,1170);
  const data=c.toDataURL('image/jpeg',.89);
  if(!data||data==='data:,')throw new Error('图片导出失败');
