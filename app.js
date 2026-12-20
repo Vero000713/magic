@@ -448,7 +448,7 @@ function cabinet(){
 
  tiers.forEach(function(t,g){
   const cx=X(t[0]),cy=Y(t[1]);paint(categoryPlaque,cx-57,cy,114,62);
-  shopLabel(labels[g],cx,cy+43,24,recipe[g]?'#34634a':'#54301b');
+  shopLabel(labels[g],cx,cy+43,24,'#54301b');
  });
  for(const o of items){
   if(o===(dragged&&dragged.item)||o===(animation&&animation.item))continue;
