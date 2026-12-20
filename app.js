@@ -101,10 +101,10 @@ function sprite(item,x,y,angle=0,scale=1){
 const cast=[
  ['天命公主','这回，总算没有白等。','紫晶映着玫瑰，层糕配粉袋。'],
  ['逍遥王爷','扇子给我，江湖我自己去闯。','蓝袋、湖蓝、葫芦瓶，再来一块层糕。'],
- ['冒牌公主','等等……怎么只换了条裙子？！','粉袋遇上玫瑰，岁数可别选小了。'],
+ ['冒牌公主','等等……怎么只换了条裙子。','粉袋遇上玫瑰，岁数可别选小了。'],
  ['蛤蟆公主','看什么？公主也得吃饭呀。','松绿的眼，薄荷的香。'],
  ['灵狐美人','嘘，尾巴的事可别说出去。','桂花香里藏着一粒红枸杞。'],
- ['试一口','可别又把我变成妖怪……',''],
+ ['试一口','可别把我变成妖怪！',''],
  ['普通小姐','眉眼倒是没变，白忙啦。','粉袋、层糕和茉莉。'],
  ['落魄格格','说好的绫罗绸缎，怎么还得自己缝？','玫瑰、层糕、粉袋，避开紫晶。'],
  ['乡下村姑','这胳膊，一口气能挑两桶水！','粉袋配桂花，来块层糕。'],
@@ -200,7 +200,7 @@ async function reveal(){
  currentEnding=i;
  book.hidden=true;byId('record').hidden=true;tips.hidden=true;again.hidden=true;saveImg.hidden=true;shareBtn.hidden=true;
  scene.className='loading';
- setTitle('试一口');dialog.textContent='可别又把我变成妖怪……';
+ setTitle('试一口');dialog.textContent='可别把我变成妖怪！';
  load(movies[i]);
  await prepareActor(5);
  scene.className='drink';scene.hidden=false;
@@ -763,7 +763,7 @@ function ambience(){
 if(!reducedMotion)ambience();
 const nag=document.createElement('div');
 nag.id='nag';nag.hidden=true;canvas.after(nag);
-const remarks=['怎么还没配完？磨磨蹭蹭的！','唉……药都快熬干了！','可别把我变成妖怪！','挑仔细点，我就这一张脸！','你倒是快点呀，急死我了！'];
+const remarks=['怎么还没配完？磨磨蹭蹭的！','唉……药都快熬干了！','可别把我变成妖怪！','挑仔细点，我就这一张脸！'];
 let line=0,nagTimer;
 function deferNag(ms=5000){
  stopLine("nag");clearTimeout(nagTimer);nag.hidden=true;nagTimer=setTimeout(promptGranny,ms);
@@ -777,4 +777,5 @@ function promptGranny(){
 window.addEventListener('pointerdown',()=>deferNag(),true);
 document.addEventListener('visibilitychange',()=>deferNag());
 deferNag();
+
 
