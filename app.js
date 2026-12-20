@@ -5,7 +5,7 @@ const ctx = canvas.getContext('2d');
 if(!ctx){document.getElementById('bootStatus').textContent='当前设备无法开启作坊，请升级 App 后重试';throw new Error('Canvas 2D unavailable');}
 const help = document.getElementById('help');
 const notice = document.getElementById('notice');
-help.textContent='拖到缸口松手，或点材料再点缸口。寿桃主年长，层糕主成年，芝麻饼主童年。';
+help.textContent='拖到缸口松手，或点材料再点缸口。点底栏查看材料。寿桃主年长，层糕主成年，芝麻饼主童年。';
 const W = 1670, H = 941;
 const labels = ['面色','瞳色','脸型','身形','年龄','性别','衣装','气质'];
 const recipe = Array(labels.length).fill(null);
@@ -631,16 +631,24 @@ function hitTest(x,y){
 canvas.addEventListener('pointerdown',e=>{
  help.hidden=true;tips.setAttribute('aria-expanded','false');
  if(!home.hidden||scene.className==='loading'||!album.hidden||!scene.hidden||stir||dragged||e.pointerType==='mouse'&&e.button!==0)return;
- if(animation)return;
+ if(animation&&!animation.landed)return;
  // The previous pour has committed, so a new grab can interrupt the return.
  if(animation&&animation.landed)animation=null;
  const [x,y]=point(e);
+ if(y>=866&&y<=978&&x>=691&&x<691+65*labels.length){
+  const g=Math.floor((x-691)/65);
+  announce(recipe[g]?labels[g]+' · '+recipe[g].name:'尚缺'+labels[g]+'材料');
+  render();return;
+ }
  if(selected&&overVat(x,y)){
   e.preventDefault();unlockSound();startPour(selected,933,352,true);return;
  }
  const item=hitTest(x,y);
  if(!item){
-  if(x>1220&&x<1376&&y>856){if(recipe.every(Boolean)){warmEnding();stir=performance.now();render();}else announce('先配齐底部八类材料');}
+  if(x>1220&&x<1376&&y>856){if(recipe.every(Boolean)){warmEnding();stir=performance.now();render();}else{
+   const missing=labels.filter((_,g)=>!recipe[g]);
+   announce(missing.length===labels.length?'先从八类材料中各选一件':'还缺'+missing.join('、'));
+  }}
   else if(selected){selected=null;render();}
   return;
  }
