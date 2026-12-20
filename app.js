@@ -517,24 +517,79 @@ function herb(i){
  }
  ctx.restore();
 }
-function stream(item,t){
- ctx.save();ctx.translate(0,62);ctx.globalAlpha=Math.min(1,t*8, (1-t)*11);
- const c=color(item);
- if(item.g===5){
-  for(let i=0;i<135;i++){
-   const u=(t-i*.0047)/.37;if(u<0||u>1)continue;
-   const x=969+24*u+Math.sin(i*81.23)*(4+u*23),y=306+99*u*u;
-   ctx.fillStyle=i%5?c:item.i?'#ffceeb':'#ceeaff';ctx.beginPath();ctx.arc(x,y,1+i%4*.53,0,7);ctx.fill();
-  }
- }else if(item.g===7){
-  for(let i=0;i<6;i++){
-   const p=(t-i*.088)/.55;if(p<0||p>1)continue;
-   ctx.save();ctx.translate(971+p*(24+37*Math.sin(i*7)),341+65*p*p);ctx.rotate(i+p*4);herb(item.i);ctx.restore();
+function dropHerbs(item,t){
+ ctx.save();
+ ctx.translate(0,62);
+ ctx.globalAlpha=Math.min(1,t*8,(1-t)*11);
+ for(let i=0;i<6;i++){
+  const p=(t-i*.088)/.55;
+  if(p<0||p>1)continue;
+  ctx.save();
+  ctx.translate(971+p*(24+37*Math.sin(i*7)),341+65*p*p);
+  ctx.rotate(i+p*4);
+  herb(item.i);
+  ctx.restore();
+ }
+ ctx.restore();
+}
+function pourIntoVat(item,t,x,y,angle){
+ const powder=item.g===5;
+ const mouthX=x+Math.sin(angle)*item.h*.46;
+ const mouthY=y-Math.cos(angle)*item.h*.46;
+ const impactX=mouthX+16,impactY=water.y-3;
+ const tint=powder?(item.i?'#e2aeb2':'#bfcddd'):color(item);
+ ctx.save();
+ if(powder){
+  // The first grains spread out as they accelerate, then disappear below the rim.
+  for(let i=0;i<54;i++){
+   const age=(t-i*.011)/.38;
+   if(age<0||age>1)continue;
+   const seed=Math.sin(i*13.37);
+   const px=mouthX+16*age+seed*(2+age*20);
+   const py=mouthY+(impactY-mouthY)*age*age;
+   ctx.globalAlpha=(.46+.28*Math.cos(i*7))*Math.min(1,(1-age)*8);
+   ctx.fillStyle=i%6?tint:'#f3dfb1';
+   ctx.beginPath();
+   ctx.ellipse(px,py,.65+i%3*.32,.7+age*.55,seed,0,Math.PI*2);
+   ctx.fill();
   }
  }else{
-  const x=933+item.h*.46*Math.sin(1.82),y=299-item.h*.46*Math.cos(1.82);
-  ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+9,339,994,406);
-  ctx.strokeStyle=c;ctx.lineWidth=item.g===5?12:9;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,0.565)';ctx.lineWidth=2;ctx.stroke();
+  const head=Math.min(1,t/.24);
+  const tail=Math.max(0,(t-.72)/.28);
+  if(head>tail){
+   const flow=ctx.createLinearGradient(mouthX-3,0,impactX+7,0);
+   flow.addColorStop(0,'#fff0c9');
+   flow.addColorStop(.3,tint);
+   flow.addColorStop(1,tint);
+   ctx.beginPath();
+   for(let i=0;i<=20;i++){
+    const p=tail+(head-tail)*i/20;
+    const px=mouthX+16*p+Math.sin(t*28+p*9)*p*1.7;
+    const py=mouthY+(impactY-mouthY)*p*p;
+    if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+   }
+   ctx.lineCap='round';
+   ctx.globalAlpha=.83;
+   ctx.lineWidth=4.5-1.6*t;
+   ctx.strokeStyle=flow;
+   ctx.stroke();
+   ctx.globalAlpha=.33;ctx.lineWidth=.95;ctx.strokeStyle='#fff4cb';ctx.stroke();
+  }
+ }
+ // Perspective makes the rings narrow vertically and keeps the tint inside the water.
+ ctx.globalAlpha=1;
+ ctx.beginPath();ctx.ellipse(water.x,water.y,water.rx,water.ry,0,0,Math.PI*2);ctx.clip();
+ for(let i=0;i<3;i++){
+  const age=(t-.22-i*.15)/.58;
+  if(age<=0||age>=1)continue;
+  ctx.globalAlpha=(1-age)*(powder?.22:.55);
+  ctx.beginPath();
+  ctx.ellipse(impactX,impactY,6+age*43,2+age*8,0,0,Math.PI*2);
+  ctx.strokeStyle=powder?tint:'#ffdcb1';
+  ctx.lineWidth=1.25;ctx.stroke();
+  if(powder){
+   ctx.globalAlpha*=.45;ctx.fillStyle=tint;ctx.fill();
+  }
  }
  ctx.restore();
 }
@@ -725,7 +780,7 @@ function draw(now){
   const homeX=item.x+item.w/2,homeY=item.y+item.h/2;
   const blend=(x,y,p)=>x+(y-x)*p;
   if(a.valid){
-   ring();
+   if(item.g===2||item.g===4||item.g===6||item.g===7)ring();
    if(item.g===4||item.g===2){
     if(t<.73){
      const p=Math.min(1,t/.72);
@@ -748,10 +803,20 @@ function draw(now){
    }else if(item.g===7){
     const k=Math.min(1,t/.2,(1-t)/.23);
     sprite(item,blend(t<.5?a.x:homeX,932,k),blend(t<.5?a.y:homeY,339,k),1.1*k+.04*Math.sin(t*41));
-    if(t>.2&&t<.77)stream(item,(t-.2)/.57);
-   }else if(t<.22){ const p=t/.22;sprite(item,blend(a.x,933,p),blend(a.y,352,p),p*1.82); }
-   else if(t<.69){sprite(item,933,352,1.82);stream(item,(t-.22)/.47);}
-   else{const p=(t-.69)/.31;sprite(item,blend(933,homeX,p),blend(352,homeY,p),1.82*(1-p));}
+    if(t>.2&&t<.77)dropHerbs(item,(t-.2)/.57);
+   }else{
+    const powder=item.g===5;
+    const x=powder?944:924,y=powder?370:351;
+    const tilt=powder?2.05:1.96;
+    const approach=Math.min(1,t/.23);
+    const retreat=Math.max(0,(t-.75)/.25);
+    const ease=p=>p*p*(3-2*p);
+    const angle=tilt*ease(approach)*(1-ease(retreat));
+    const px=retreat?blend(x,homeX,ease(retreat)):blend(a.x,x,ease(approach));
+    const py=retreat?blend(y,homeY,ease(retreat)):blend(a.y,y,ease(approach));
+    if(t>=.23&&t<.75)pourIntoVat(item,(t-.23)/.52,px,py,angle);
+    sprite(item,px,py,angle);
+   }
    if(t>=(item.g===6?.9:.66) && !a.landed){
     a.landed=true;
     recipe[item.g]=item;afterglow={time:now};sound();warmEnding();
