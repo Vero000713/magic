@@ -979,6 +979,10 @@ function animateCover(art){
   c.restore();
  }
  // Feather the new instruction into the wood grain beneath it.
+ for(let i=0;i<26;i++){
+  c.globalAlpha=Math.min(1,i*i/360);
+  c.drawImage(art,164+i,1624+i,596-2*i,100-2*i,164+i,1480+i,596-2*i,108-2*i);
+ }
  for(let i=0;i<12;i++){
   c.globalAlpha=1/(12-i);
   c.drawImage(art,276+i,1628+i,360-2*i,66-2*i,276+i,1566+i,360-2*i,66-2*i);
@@ -993,9 +997,10 @@ function animateCover(art){
   if(now-last<30)return;
   last=now;
   const t=(now-epoch)/1000;
-  c.clearRect(0,0,910,1540);
+  c.clearRect(0,0,910,1480);
   if(!reducedMotion){light(t);steam(t);blink(t);page(t);}
  }
  tick(epoch);
+ art.style.visibility='visible';
 }
-imageReady(byId('coverArt')).then(()=>animateCover(byId('coverArt'))).catch(()=>{});
+imageReady(byId('coverArt')).then(()=>animateCover(byId('coverArt'))).catch(()=>{byId('coverArt').style.visibility='visible'});
