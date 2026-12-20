@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>照夜作坊 · 动画验收台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1d1719;color:#ffdfad;font-family:system-ui,sans-serif}button,select{font:inherit;color:inherit;cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid #ffe6a2;outline-offset:2px}
+header{max-width:1080px;margin:auto;padding:14px 16px 6px;display:flex;align-items:center;justify-content:space-between;gap:10px}header h1{font:bold 22px serif;margin:0}header a{font-size:13px;color:#f1cb90;text-decoration:none}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,380px);gap:18px;max-width:1080px;margin:auto;padding:10px 16px 32px}section{min-width:0}
+.nav{display:grid;grid-template-columns:40px 1fr 40px;gap:8px;margin-bottom:9px}.nav button,.nav select,.tools button{background:linear-gradient(#6e3825,#3c201b);border:1px solid #b48450;border-radius:8px;padding:8px;font-size:14px}.nav select{text-align:center;min-width:0}.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
+#stage{position:relative;container-type:inline-size;width:min(100%,420px);margin:0 auto;aspect-ratio:800/1540;background:#522019 url('./assets/img_01.webp') center/100% 100% no-repeat;overflow:hidden;border-radius:5px;box-shadow:0 8px 28px #09060999}
+#stageTitle{position:absolute;top:7.6%;left:50%;transform:translate(-50%,-50%);width:39%;margin:0;line-height:1.2;white-space:nowrap;font:bold 6.6cqw serif;letter-spacing:.06em;text-align:center;text-shadow:0 2px 4px #4a1107}#stageTitle[data-size="5"]{font-size:6cqw}#stageTitle[data-size="6"]{font-size:5.15cqw}
+#portrait{position:absolute;width:80%;left:10%;aspect-ratio:1;overflow:hidden;filter:drop-shadow(0 3px 2px #5624174d)}#actor{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 96%;will-change:transform;backface-visibility:hidden}
+#shade{position:absolute;top:67.3%;left:50%;height:3.6%;transform:translateX(-50%);background:radial-gradient(ellipse,#391318b5,#52160c6b 45%,transparent 71%)}
+#actor[data-frames="16"]{width:400%;height:400%;object-fit:fill}#actor[data-frames="1"].active{animation:idleQuiet 4.2s ease-in-out infinite}#actor[data-frames="1"][data-pose="graceful"].active{animation:idleGraceful 5s ease-in-out infinite}#actor[data-frames="1"][data-pose="playful"].active{animation:idlePlayful 3.2s ease-in-out infinite}#actor[data-frames="16"].active{animation:sip16 1.6s steps(1,end) 1 forwards}
+#actor.paused{animation-play-state:paused!important}
+@keyframes sip16{0.000000%{transform:translate(0%,0%)}6.666667%{transform:translate(-25%,0%)}13.333333%{transform:translate(-50%,0%)}20.000000%{transform:translate(-75%,0%)}26.666667%{transform:translate(0%,-25%)}33.333333%{transform:translate(-25%,-25%)}40.000000%{transform:translate(-50%,-25%)}46.666667%{transform:translate(-75%,-25%)}53.333333%{transform:translate(0%,-50%)}60.000000%{transform:translate(-25%,-50%)}66.666667%{transform:translate(-50%,-50%)}73.333333%{transform:translate(-75%,-50%)}80.000000%{transform:translate(0%,-75%)}86.666667%{transform:translate(-25%,-75%)}93.333333%{transform:translate(-50%,-75%)}100.000000%{transform:translate(-75%,-75%)}}@keyframes idleQuiet{0%,100%{transform:scale(1)}50%{transform:scale(1.003,1.014)}}@keyframes idleGraceful{0%,100%{transform:rotate(-.22deg) scaleY(1)}50%{transform:rotate(.28deg) scaleY(1.012)}}@keyframes idlePlayful{0%,100%{transform:rotate(-.45deg) scaleY(1)}50%{transform:rotate(.45deg) scaleY(1.014)}}
+#dialog{position:absolute;bottom:12.8%;left:5%;width:90%;margin:0;text-align:center;background:#381612c9;padding:3.2% 1%;border:1px solid #d99751;border-radius:50px;font:3.7cqw serif;color:#ffe1a2}
+#listTitle{font:bold 17px serif;margin:5px 0 12px}.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card{display:grid;grid-template-rows:1fr auto;min-width:0;aspect-ratio:.85;border-radius:9px;border:1px solid #916640;background:radial-gradient(#645139,#372421);padding:4px;font-size:12px;line-height:1.2;text-align:center}.card img{width:100%;height:100%;min-height:0;object-fit:contain;pointer-events:none}.card.selected{border-color:#ffd77b;box-shadow:0 0 0 1px #ffd77b;background:radial-gradient(#786343,#553123)}.card span{min-height:20px;display:grid;place-items:center}.muted{font-size:12px;color:#bfa28a;margin:0 0 10px;line-height:1.5}#status{font-size:12px;text-align:center;color:#dcbf91;min-height:18px;margin:8px 0}
+@media(max-width:720px){header{padding:10px 12px 4px}main{display:flex;flex-direction:column;gap:13px;padding:5px 10px 24px}#stage{width:min(100%,calc(67dvh * .51948));min-width:min(100%,245px)}.list{grid-template-columns:repeat(4,minmax(0,1fr))}.card{font-size:11px}.nav{margin-bottom:7px}.tools{margin-top:7px}.card img{max-height:100px}}
+</style></head><body><header><h1>动画验收台</h1><nav><a href="./?demo=princess">喝药＋屏风验收</a>　<a href="./">返回游戏</a></nav></header><main><section><div class="nav"><button id="prev" aria-label="上一个">‹</button><select id="choose" aria-label="选择角色"></select><button id="next" aria-label="下一个">›</button></div><div id="stage"><h2 id="stageTitle"></h2><div id="shade"></div><div id="portrait"><img id="actor" alt=""></div><p id="dialog"></p></div><div class="tools"><button id="replay">重播动作</button><button id="pause">暂停动画</button><button id="voice">试听配音</button></div><p id="status" role="status"></p></section><section><h2 id="listTitle">全部 21 项</h2><p class="muted">20 个角色结局与婆婆喝药。使用游戏相同素材、尺寸及待机动画。</p><div class="list" id="list"></div></section></main><script>
+const cast=[
+ ["天命公主","这回，总算没有白等。","成年粉袋，紫晶配玫瑰，桃脂添贵气。"],
+ ["逍遥王爷","扇子给我，江湖我自己去闯。","蓝袋配层糕，湖蓝、葫芦瓶添风度。"],
+ ["冒牌公主","等等……怎么只换了条裙子。","寿桃配玫瑰，想变公主却留住了老态。"],
+ ["蛤蟆公主","看什么？公主也得吃饭呀。","松绿眼、薄荷香，紫苏膏添妖气。"],
+ ["灵狐美人","嘘，尾巴的事可别说出去。","桂花与枸杞，配层糕、紫晶。"],
+ ["试一口","可别把我变成妖怪！",""],
+ ["普通小姐","眉眼倒是没变，白忙啦。","层糕、粉袋、茉莉，桃脂添素雅。"],
+ ["落魄格格","说好的绫罗绸缎，怎么还得自己缝？","粉袋配玫瑰，暖金与杏仁膏也有线索。"],
+ ["乡下村姑","这胳膊，一口气能挑两桶水！","寿桃或层糕、粉袋、方瓷瓶，桂花配黄芪。"],
+ ["小丫鬟","哎哟！茶可别洒了！","芝麻饼配粉袋，茉莉与甘草片。"],
+ ["采茶姑娘","别催，再摘一捧就回家。","粉袋、薰衣草、薄荷，松绿映茶山。"],
+ ["包子铺老板娘","头一笼出锅，谁要趁热尝尝？","年长或成年粉袋，桂花配甘草，方瓷瓶。"],
+ ["龅牙媒婆","来来来，我给你说门好亲事！","寿桃粉袋，暖金和紫苏膏，桂花枸杞。"],
+ ["小乞丐","碗倒是有了，饭呢？","芝麻饼、细颈瓶，薰衣草和黄芪片。"],
+ ["百岁老太","唉，这一锅又给我添了八十岁！","寿桃配粉袋，薰衣草、黄芪片添长寿。"],
+ ["奶娃娃","哇——我要回去！","芝麻饼才回童年，桃脂与葫芦瓶添圆润。"],
+ ["光头姑娘","我的簪子……往哪儿插呀？","层糕粉袋，杏仁膏配菊花，茉莉。"],
+ ["大力壮汉","这口缸？一只手就够了！","蓝袋配层糕，方瓷瓶、琥珀酒和黄芪片。"],
+ ["淘气男孩","没偷吃！嘴上这点红是朱砂！","芝麻饼配蓝袋，暖金、桃脂、薄荷。"],
+ ["猪妖","嗝……还有一锅吗？","琥珀酒、方瓷瓶、紫苏膏和甘草片。"],
+ ["蘑菇精","阿嚏！谁往我帽子上撒胡椒？","紫苏膏与黄芪片，松绿、薰衣草。"]
+];
+const order=[0,6,7,2,8,9,10,11,12,13,14,15,16,1,17,18,3,19,4,20];
+const byId=id=>document.getElementById(id);
+const actor=byId('actor'),title=byId('stageTitle'),dialog=byId('dialog'),choose=byId('choose'),list=byId('list'),status=byId('status'),pauseButton=byId('pause');
+const ids=[5,...order];const name=i=>i===5?'婆婆喝药':cast[i][0];const asset=i=>i===5?'./assets/granny-atlas.webp':'./assets/hd/'+i+'.webp';const thumb=i=>'./portraits/'+i+'.webp';
+const player=new Audio();player.preload='none';let selected=0,token=0,paused=false;
+function place(k){
+ const [top,width]=[[20.21,69],[21.18,49],[21.18,63],[22.3,45],[20.21,58],[21.74,52],[23.27,42],[23.41,54],[22.71,46],[23.41,42],[22.43,46],[22.85,55],[22.99,50],[25.77,56],[22.3,47],[22.57,51],[22.71,42],[23.27,53],[22.71,42],[23.96,54],[25.49,40]][k];
+ const feet=[1,.983,.980,.963,1,.972,.940,.938,.952,.943,.957,.949,.946,.889,.963,.955,.952,.940,.952,.926,.906][k];
+ byId('portrait').style.top=(k===5?top+(94-80)*800/1540*feet+80*800/1540*(.972-307/312):top+94*800/1540*feet-80*800/1540*.96).toFixed(2)+'%';
+ byId('shade').style.width=(width*80/94).toFixed(2)+'%';
+}
+function replay(){actor.classList.remove('active','paused');paused=false;pauseButton.textContent='暂停动画';void actor.offsetWidth;actor.classList.add('active')}
+async function show(k){
+ selected=k;const t=++token;player.pause();actor.classList.remove('active','paused');actor.style.visibility='hidden';pauseButton.textContent='暂停动画';status.textContent='加载素材…';
+ title.textContent=name(k);title.dataset.size=Math.min(6,name(k).length);dialog.textContent=cast[k][1];choose.value=String(k);place(k);
+ [...list.children].forEach(el=>el.classList.toggle('selected',Number(el.dataset.id)===k));
+ actor.dataset.frames=k===5?'16':'1';actor.dataset.pose=[3,13,15,18,19,20].includes(k)?'playful':k===0||k===1||k===4?'graceful':'quiet';
+ actor.src=asset(k);try{await actor.decode()}catch{if(t===token)status.textContent='素材加载失败，请重新选择';return}if(t!==token)return;
+ actor.style.visibility='visible';replay();status.textContent=k===5?'16帧喝药动作 · 可重复播放':'高清立绘 · 连续待机动画';
+}
+for(const k of ids){
+ const opt=document.createElement('option');opt.value=k;opt.textContent=name(k);choose.append(opt);
+ const b=document.createElement('button');b.className='card';b.dataset.id=k;b.type='button';b.setAttribute('aria-label','验收 '+name(k));const img=document.createElement('img');img.src=thumb(k);img.alt='';img.loading='lazy';const label=document.createElement('span');label.textContent=name(k);b.append(img,label);b.onclick=()=>{show(k);if(innerWidth<721)window.scrollTo({top:0,behavior:'smooth'})};list.append(b);
+}
+choose.onchange=()=>show(Number(choose.value));byId('prev').onclick=()=>show(ids[(ids.indexOf(selected)+ids.length-1)%ids.length]);byId('next').onclick=()=>show(ids[(ids.indexOf(selected)+1)%ids.length]);
+byId('replay').onclick=replay;pauseButton.onclick=()=>{paused=!paused;actor.classList.toggle('paused',paused);pauseButton.textContent=paused?'继续动画':'暂停动画'};
+byId('voice').onclick=()=>{player.pause();player.src='./assets/voice/'+selected+'.mp3';player.play().catch(()=>status.textContent='声音未能播放，请重试')};show(0);
+</script></body></html>

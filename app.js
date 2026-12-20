@@ -1,4 +1,4 @@
-const movies=["./assets/img_03.webp", "./assets/img_04.webp", "./assets/img_05.webp", "./assets/img_06.webp", "./assets/img_07.webp", "./assets/img_08.webp", "./assets/img_09.webp", "./assets/img_10.webp", "./assets/img_11.webp", "./assets/img_12.webp", "./assets/img_13.webp", "./assets/img_14.webp", "./assets/img_15.webp", "./assets/img_16.webp", "./assets/img_17.webp", "./assets/img_18.webp", "./assets/img_19.webp", "./assets/img_20.webp", "./assets/img_21.webp", "./assets/img_22.webp", "./assets/img_23.webp"];const items=[{"name": "朱砂露", "g": 0, "i": 0, "x": 140, "y": 158, "w": 81, "h": 102, "asset": "./assets/img_24.webp"}, {"name": "青玉露", "g": 0, "i": 1, "x": 235, "y": 148, "w": 83, "h": 107, "asset": "./assets/img_25.webp"}, {"name": "琥珀酒", "g": 0, "i": 2, "x": 322, "y": 146, "w": 84, "h": 110, "asset": "./assets/img_26.webp"}, {"name": "紫晶", "g": 1, "i": 0, "x": 507, "y": 154, "w": 39, "h": 99, "asset": "./assets/img_27.webp"}, {"name": "湖蓝", "g": 1, "i": 1, "x": 557, "y": 151, "w": 36, "h": 102, "asset": "./assets/img_28.webp"}, {"name": "松绿", "g": 1, "i": 2, "x": 603, "y": 144, "w": 40, "h": 110, "asset": "./assets/img_29.webp"}, {"name": "暖金", "g": 1, "i": 3, "x": 653, "y": 146, "w": 40, "h": 108, "asset": "./assets/img_30.webp"}, {"name": "杏仁膏", "g": 2, "i": 0, "x": 102, "y": 326, "w": 104, "h": 71, "asset": "./assets/img_31.webp"}, {"name": "桃脂", "g": 2, "i": 1, "x": 204, "y": 304, "w": 96, "h": 94, "asset": "./assets/img_32.webp"}, {"name": "紫苏膏", "g": 2, "i": 2, "x": 313, "y": 299, "w": 94, "h": 101, "asset": "./assets/img_33.webp"}, {"name": "细颈瓶", "g": 3, "i": 0, "x": 503, "y": 292, "w": 65, "h": 107, "asset": "./assets/img_34.webp"}, {"name": "葫芦瓶", "g": 3, "i": 1, "x": 589, "y": 290, "w": 80, "h": 111, "asset": "./assets/img_35.webp"}, {"name": "方瓷瓶", "g": 3, "i": 2, "x": 665, "y": 294, "w": 85, "h": 108, "asset": "./assets/img_36.webp"}, {"name": "寿桃", "g": 4, "i": 0, "x": 89, "y": 459, "w": 91, "h": 70, "asset": "./assets/img_37.webp"}, {"name": "层糕", "g": 4, "i": 1, "x": 202, "y": 464, "w": 84, "h": 67, "asset": "./assets/img_38.webp"}, {"name": "芝麻饼", "g": 4, "i": 2, "x": 303, "y": 474, "w": 83, "h": 55, "asset": "./assets/img_39.webp"}, {"name": "蓝纹袋", "g": 5, "i": 0, "x": 438, "y": 455, "w": 110, "h": 79, "asset": "./assets/img_40.webp"}, {"name": "粉纹袋", "g": 5, "i": 1, "x": 547, "y": 455, "w": 114, "h": 79, "asset": "./assets/img_41.webp"}, {"name": "薰衣草", "g": 6, "i": 0, "x": 154, "y": 588, "w": 115, "h": 103, "asset": "./assets/img_42.webp"}, {"name": "玫瑰", "g": 6, "i": 1, "x": 282, "y": 588, "w": 115, "h": 103, "asset": "./assets/img_43.webp"}, {"name": "桂花", "g": 6, "i": 2, "x": 414, "y": 588, "w": 115, "h": 103, "asset": "./assets/img_44.webp"}, {"name": "茉莉", "g": 6, "i": 3, "x": 547, "y": 588, "w": 115, "h": 103, "asset": "./assets/img_45.webp"}, {"name": "薄荷", "g": 7, "i": 0, "x": 732, "y": 595, "w": 120, "h": 95, "asset": "./assets/img_46.webp"}, {"name": "甘草片", "g": 7, "i": 1, "x": 873, "y": 598, "w": 118, "h": 94, "asset": "./assets/img_47.webp"}, {"name": "枸杞", "g": 7, "i": 2, "x": 1008, "y": 602, "w": 117, "h": 90, "asset": "./assets/img_48.webp"}, {"name": "菊花", "g": 7, "i": 3, "x": 1149, "y": 599, "w": 120, "h": 94, "asset": "./assets/img_49.webp"}, {"name": "黄芪片", "g": 7, "i": 4, "x": 1285, "y": 602, "w": 115, "h": 90, "asset": "./assets/img_50.webp"}];
+const items=[{"name": "朱砂露", "g": 0, "i": 0, "x": 140, "y": 158, "w": 81, "h": 102, "asset": "./assets/img_24.webp"}, {"name": "青玉露", "g": 0, "i": 1, "x": 235, "y": 148, "w": 83, "h": 107, "asset": "./assets/img_25.webp"}, {"name": "琥珀酒", "g": 0, "i": 2, "x": 322, "y": 146, "w": 84, "h": 110, "asset": "./assets/img_26.webp"}, {"name": "紫晶", "g": 1, "i": 0, "x": 507, "y": 154, "w": 39, "h": 99, "asset": "./assets/img_27.webp"}, {"name": "湖蓝", "g": 1, "i": 1, "x": 557, "y": 151, "w": 36, "h": 102, "asset": "./assets/img_28.webp"}, {"name": "松绿", "g": 1, "i": 2, "x": 603, "y": 144, "w": 40, "h": 110, "asset": "./assets/img_29.webp"}, {"name": "暖金", "g": 1, "i": 3, "x": 653, "y": 146, "w": 40, "h": 108, "asset": "./assets/img_30.webp"}, {"name": "杏仁膏", "g": 2, "i": 0, "x": 102, "y": 326, "w": 104, "h": 71, "asset": "./assets/img_31.webp"}, {"name": "桃脂", "g": 2, "i": 1, "x": 204, "y": 304, "w": 96, "h": 94, "asset": "./assets/img_32.webp"}, {"name": "紫苏膏", "g": 2, "i": 2, "x": 313, "y": 299, "w": 94, "h": 101, "asset": "./assets/img_33.webp"}, {"name": "细颈瓶", "g": 3, "i": 0, "x": 503, "y": 292, "w": 65, "h": 107, "asset": "./assets/img_34.webp"}, {"name": "葫芦瓶", "g": 3, "i": 1, "x": 589, "y": 290, "w": 80, "h": 111, "asset": "./assets/img_35.webp"}, {"name": "方瓷瓶", "g": 3, "i": 2, "x": 665, "y": 294, "w": 85, "h": 108, "asset": "./assets/img_36.webp"}, {"name": "寿桃", "g": 4, "i": 0, "x": 89, "y": 459, "w": 91, "h": 70, "asset": "./assets/img_37.webp"}, {"name": "层糕", "g": 4, "i": 1, "x": 202, "y": 464, "w": 84, "h": 67, "asset": "./assets/img_38.webp"}, {"name": "芝麻饼", "g": 4, "i": 2, "x": 303, "y": 474, "w": 83, "h": 55, "asset": "./assets/img_39.webp"}, {"name": "蓝纹袋", "g": 5, "i": 0, "x": 438, "y": 455, "w": 110, "h": 79, "asset": "./assets/img_40.webp"}, {"name": "粉纹袋", "g": 5, "i": 1, "x": 547, "y": 455, "w": 114, "h": 79, "asset": "./assets/img_41.webp"}, {"name": "薰衣草", "g": 6, "i": 0, "x": 154, "y": 588, "w": 115, "h": 103, "asset": "./assets/img_42.webp"}, {"name": "玫瑰", "g": 6, "i": 1, "x": 282, "y": 588, "w": 115, "h": 103, "asset": "./assets/img_43.webp"}, {"name": "桂花", "g": 6, "i": 2, "x": 414, "y": 588, "w": 115, "h": 103, "asset": "./assets/img_44.webp"}, {"name": "茉莉", "g": 6, "i": 3, "x": 547, "y": 588, "w": 115, "h": 103, "asset": "./assets/img_45.webp"}, {"name": "薄荷", "g": 7, "i": 0, "x": 732, "y": 595, "w": 120, "h": 95, "asset": "./assets/img_46.webp"}, {"name": "甘草片", "g": 7, "i": 1, "x": 873, "y": 598, "w": 118, "h": 94, "asset": "./assets/img_47.webp"}, {"name": "枸杞", "g": 7, "i": 2, "x": 1008, "y": 602, "w": 117, "h": 90, "asset": "./assets/img_48.webp"}, {"name": "菊花", "g": 7, "i": 3, "x": 1149, "y": 599, "w": 120, "h": 94, "asset": "./assets/img_49.webp"}, {"name": "黄芪片", "g": 7, "i": 4, "x": 1285, "y": 602, "w": 115, "h": 90, "asset": "./assets/img_50.webp"}];
 'use strict';
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -176,7 +176,7 @@ const saveImg=byId('saveImg'),shareBtn=byId('shareBtn'),rewardBtn=byId('reward')
 let currentEnding=-1;
 const album=byId('album'),book=byId('book'),grid=byId('grid'),detail=byId('detail');
 const storageKey='zhaoye.discoveries.11';
-const characterAsset=k=>k===5?movies[5]:'./assets/hd/'+k+'.webp';
+const characterAsset=k=>k===5?'./assets/granny-atlas.webp':'./assets/hd/'+k+'.webp';
 let found={},persistent=true;
 try{found=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{persistent=false}
 function remember(i){
@@ -229,11 +229,25 @@ function place(k){
  byId('shade').style.width=(width*80/94).toFixed(2)+'%';
 }
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
+const assetCache=new Map();
+function warm(src){
+ if(assetCache.has(src))return assetCache.get(src);
+ const img=load(src);
+ const task=(img.decode?img.decode():new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail})).then(()=>img).catch(()=>{assetCache.delete(src);return null});
+ assetCache.set(src,task);
+ return task;
+}
+const stageWarm=()=>Promise.all(['./assets/img_01.webp','./assets/img_02.webp',characterAsset(5)].map(warm));
+function warmEnding(){
+ if(recipe.every(Boolean))warm(characterAsset(result()));
+}
+function nextPaint(){return Promise.race([new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))),pause(100)])}
+
 async function waitMotion(el,name,ms){
  if(!el.getAnimations)return pause(ms);
  const motion=el.getAnimations().find(a=>a.animationName===name||a.transitionProperty===name);
  if(!motion)return pause(ms);
- await motion.finished.catch(()=>pause(ms));
+ await Promise.race([motion.finished.catch(()=>{}),pause(ms+180)]);
 }
 function setTitle(label){
  title.dataset.size=Math.min(6,label.length);
@@ -247,6 +261,10 @@ async function prepareActor(k){
  actor.src=characterAsset(k);
  if(actor.decode)await actor.decode().catch(()=>{});
 }
+function abortReveal(){
+ stopLine();scene.hidden=true;scene.className='';actor.removeAttribute('src');book.hidden=false;tips.hidden=false;
+ currentEnding=-1;announce('素材加载失败，请再点一次开始搅拌');render();
+}
 async function reveal(){
  stopLine();
  const i=result();
@@ -255,8 +273,9 @@ async function reveal(){
  scene.className='loading';
  setTitle('试一口');dialog.textContent='可别把我变成妖怪！';
  // Decode both textures before use. The new character cannot flash through the closed doors.
- const upcoming=load(characterAsset(i));
- const nextReady=upcoming.decode?upcoming.decode().catch(()=>{}):Promise.resolve();
+ const nextReady=warm(characterAsset(i));
+ const prepped=await Promise.race([stageWarm(),pause(8000).then(()=>null)]);
+ if(!prepped||prepped.some(x=>!x)){abortReveal();return}
  await prepareActor(5);
  scene.className='sip-ready';scene.hidden=false;
  await pause(220);
@@ -268,16 +287,17 @@ async function reveal(){
  const door=scene.querySelector('#doors i');
  scene.classList.add('sealed');
  await waitMotion(door,'transform',540);
- await nextReady;
+ const next=await Promise.race([nextReady,pause(5000).then(()=>null)]);
+ if(!next){abortReveal();return}
  await prepareActor(i);
  setTitle(cast[i][0]);dialog.textContent=cast[i][1];
- await pause(180);
+ await nextPaint();
  scene.className='opening';sound(true);
  await waitMotion(door,'transform',920);
- scene.className='shown';sayLine(i,cast[i][1],'ending');refreshActions();remember(i);
+ scene.className='shown';sayLine(i,cast[i][1],'ending');refreshActions();if(!demo)remember(i);
  again.hidden=false;byId("record").hidden=false;saveImg.hidden=false;shareBtn.hidden=false;
 }
-again.onclick=()=>{stopLine();book.hidden=false;recipe.fill(null);afterglow=selected=null;scene.hidden=true;actor.removeAttribute('src');tips.hidden=false;saveImg.hidden=true;shareBtn.hidden=true;currentEnding=-1;render()};
+again.onclick=()=>{stopLine();demo=false;book.hidden=false;recipe.fill(null);afterglow=selected=null;scene.hidden=true;actor.removeAttribute('src');tips.hidden=false;saveImg.hidden=true;shareBtn.hidden=true;currentEnding=-1;render()};
 function panel(x,y,w,h,r,a,b,edge){
  round(x,y,w,h,r);const grad=ctx.createLinearGradient(0,y,0,y+h);grad.addColorStop(0,a);grad.addColorStop(1,b);ctx.fillStyle=grad;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=edge;ctx.stroke();
 }
@@ -438,6 +458,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLine()}
 const home=byId('home'),frameEl=byId('frame');
 function enterWorkshop(){
  home.hidden=true;
+ stageWarm();
  frameEl.classList.remove('landing');
  for(const el of [tips,book,canvas])el.inert=false;
 }
@@ -584,7 +605,7 @@ function draw(now){
    else{const p=(t-.69)/.31;sprite(item,blend(933,homeX,p),blend(264,homeY,p),1.82*(1-p));}
    if(t>=(item.g===6?.9:.66) && !a.landed){
     a.landed=true;
-    recipe[item.g]=item;afterglow={time:now};sound();
+    recipe[item.g]=item;afterglow={time:now};sound();warmEnding();
     
    }
   }else{sprite(item,blend(a.x,homeX,t),blend(a.y,homeY,t));}
@@ -617,7 +638,7 @@ canvas.addEventListener('pointerdown',e=>{
  }
  const item=hitTest(x,y);
  if(!item){
-  if(x>770&&x<1218&&y>914){if(recipe.every(Boolean)){stir=performance.now();render();}else announce('先配齐底部八类材料');}
+  if(x>770&&x<1218&&y>914){if(recipe.every(Boolean)){warmEnding();stir=performance.now();render();}else announce('先配齐底部八类材料');}
   else if(selected){selected=null;render();}
   return;
  }
@@ -750,19 +771,37 @@ shareBtn.addEventListener("click",async function(){
  if(!ok)announce("分享失败，请在小红书 App 内使用");
 });
 rewardBtn.addEventListener("click",async function(){
+ if(!window.xhs)return announce("试玩演示 · 不会发起支付");
  if(rewardBtn.disabled)return;
  rewardBtn.disabled=true;
  try{await rewardAuthor();}finally{rewardBtn.disabled=false;}
 });
 followBtn.addEventListener("click",function(){
- announce("点右上角「···」菜单，即可关注作者");
+ announce("小红书内点右上角「···」，再点作者旁的「关注」");
 });
 
 // 仅在结局页提供作者入口。关注沿用小红书菜单引导。
 async function refreshActions(){
+ if(!window.xhs){followBtn.hidden=rewardBtn.hidden=false;return;}
  followBtn.hidden=!window.xhs?.miniTool;
  rewardBtn.hidden=true;
  rewardBtn.hidden=!(await getMiniToolForClient(9533,["rewardAuthor"]));
+}
+window.addEventListener('load',()=>setTimeout(stageWarm,250),{once:true});
+const demoRole=new URLSearchParams(location.search).get("demo");
+let demo=demoRole==="1"||demoRole==="princess";
+if(demoRole==="album"){
+ const realFound=found;found={...found};
+ for(const id of [6,10,15,18,3,20]){
+  const r=endingRules.find(row=>row[0]===id),v=r[3],values=[v[0],v[1],v[2],v[3],r[1][0],r[2][0],v[4],v[5]];
+  if(resolveRecipe(values)===id)found[id]=values.map((n,g)=>items.find(o=>o.g===g&&o.i===n).name);
+ }
+ browse();found=realFound;
+}
+if(demo){
+ enterWorkshop();
+ (demoRole==="princess"?[0,0,1,0,1,1,1,3]:[2,3,1,2,0,1,2,1]).forEach((n,g)=>recipe[g]=items.find(o=>o.g===g&&o.i===n));
+ reveal();
 }
 
 // Two small transparent canvases keep idle animation separate from the shelves.
