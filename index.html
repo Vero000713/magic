@@ -239,11 +239,8 @@ button:focus{outline:2px solid #fff6cc}
 #scene.sealed #doors{opacity:1;transition-duration:.54s}
 @media(prefers-reduced-motion:reduce){#doors,#scene.sealed #doors{transition:none}}
 #actions #again{position:relative;left:auto;bottom:auto;width:auto;height:100%;border:0;border-radius:0;background:none;font:inherit;color:inherit}
-#replayFollow{width:min(82%,340px);box-sizing:border-box;padding:22px;border:3px double #e8bd77;border-radius:16px;background:#52271b;color:#ffe6b5;text-align:center}
-#replayFollow::backdrop{background:rgba(28,13,8,.62)}
-#replayFollow h2{margin:0;font-size:1.25rem}
-#replayFollow p{line-height:1.6}
-#replayFollow button{padding:8px 26px;border:1px solid #e8bd77;border-radius:20px;background:#81351f;color:#fff1cc;font:inherit}
+#scene #dialog{border:0;background:none;box-shadow:none;text-shadow:0 2px 5px #301407}
+#replayFollow{position:absolute;top:89%;left:7%;width:86%;margin:0;color:#ffe1a2;font-size:calc(var(--u)*3.4);text-shadow:0 2px 4px #2d140a}
 </style></head>
 <body><main id="stage"><div id="frame" class="landing">
 <section id="home" aria-label="照夜作坊">
@@ -258,8 +255,4 @@ button:focus{outline:2px solid #fff6cc}
 <button id="shareBtn" hidden aria-label="分享"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19Q4 7 14 7V3l7 7-7 7v-4Q8 12 3 19Z"/></svg>分享</button>
 <button id="follow" hidden aria-label="关注作者"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20a7 6 0 0 1 14 0M19 7v6m-3-3h6"/></svg>关注</button>
 <button id="reward" hidden aria-label="赞赏作者"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v4H3zM5 14v7h14v-7M12 10v11M12 10C-3 7 9-3 12 10C27 7 15-3 12 10Z"/></svg>赞赏</button>
-<button id="again" hidden>再配一炉</button></div><div id="doors" aria-hidden="true"><i></i><i></i></div></section></div></main><script defer src="./app.js"></script><dialog id="replayFollow" aria-labelledby="replayFollowTitle">
-<h2 id="replayFollowTitle">关注作者后再配一炉</h2>
-<p>点右上角「···」，选择作者旁的「关注」。重新进入小工具后，就可以不限次数地继续玩。</p>
-<form method="dialog"><button autofocus>知道了</button></form>
-</dialog></body></html>
+<button id="again" hidden>再配一炉</button></div><p id="replayFollow" role="status" hidden>请点右上角「···」关注作者，重新进入后即可继续玩。</p><div id="doors" aria-hidden="true"><i></i><i></i></div></section></div></main><script defer src="./app.js"></script></body></html>

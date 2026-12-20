@@ -247,6 +247,7 @@ async function reveal(){
  const i=result();
  currentEnding=i;
  tips.hidden=true;again.hidden=true;saveImg.hidden=true;shareBtn.hidden=true;
+ byId('replayFollow').hidden=true;
  scene.className='loading';
  setTitle('试一口');dialog.textContent='可别把我变成妖怪！';
  // Decode both textures before use. The new character cannot flash through the closed doors.
@@ -266,10 +267,10 @@ async function reveal(){
  await prepareActor(i);
  setTitle(cast[i][0]);dialog.textContent=cast[i][1];
  await nextPaint();
- scene.className='opening';sound(true);sayLine(i,cast[i][1],'ending');
- await waitMotion(door,'opacity',920);
- scene.classList.add('shown');refreshActions();
  again.hidden=false;
+ scene.className='opening shown';
+ refreshActions();
+ sound(true);sayLine(i,cast[i][1],'ending');
 }
 again.onclick=async()=>{
  if(again.disabled)return;
@@ -286,9 +287,7 @@ again.onclick=async()=>{
   }
  }
  if(followStatus===0){
-  const prompt=byId('replayFollow');
-  if(typeof prompt.showModal==='function')prompt.showModal();
-  else announce('请点右上角「···」关注作者，重新进入后即可继续玩');
+  byId('replayFollow').hidden=false;
   return;
  }
  stopLine();
@@ -877,9 +876,9 @@ async function souvenirDataUrl(){
  g.drawImage(sources[1],c.width*.1,c.height*top,c.width*.8,c.height*(80/192.5));
  g.textAlign='center';g.textBaseline='middle';g.font='bold '+(cast[i][0].length>5?30:37)+'px serif';
  g.fillStyle='#ffe5ac';g.shadowColor='#4a1107';g.shadowBlur=3;g.fillText(cast[i][0],320,94,274);g.shadowBlur=0;
- g.fillStyle='rgba(57,22,18,.82)';g.fillRect(42,1040,556,76);
+ g.shadowColor='#321508';g.shadowBlur=4;
  g.fillStyle='#ffe1a2';g.font='23px serif';g.fillText(cast[i][1],320,1078,510);
- g.font='23px serif';g.fillText('照夜作坊 · 变身留影',320,1170);
+ g.shadowBlur=0;g.font='23px serif';g.fillText('照夜作坊 · 变身留影',320,1170);
  const data=c.toDataURL('image/jpeg',.89);
  if(!data||data==='data:,')throw new Error('图片导出失败');
  return data;
@@ -916,7 +915,9 @@ async function refreshActions(){
  saveImg.lastChild.textContent=window.xhs?"保存到相册":"下载图片";
  saveImg.hidden=false;
  byId("actions").hidden=false;
- shareBtn.hidden=!(await getMiniToolForClient(9530,["share"]));
+ const ending=currentEnding;
+ const shareAvailable=await getMiniToolForClient(9530,["share"]);
+ if(currentEnding===ending&&scene.classList.contains("shown"))shareBtn.hidden=!shareAvailable;
 
 }
 function bridgeTimeout(p){return Promise.race([p,pause(3500).then(function(){throw new Error('bridge timeout')})]);}
