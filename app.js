@@ -216,7 +216,7 @@ function place(k){
  const portrait=byId('portrait');
  portrait.style.width='80%';
  portrait.style.left='10%';
- portrait.style.top=(top+(94-80)*800/1540*feet).toFixed(2)+'%';
+ portrait.style.top=(top+(94-80)*800/1540*feet+(k===0?80*800/1540*(1-341/352):0)).toFixed(2)+'%';
  byId('shade').style.width=(width*80/94).toFixed(2)+'%';
 }
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
@@ -232,6 +232,7 @@ function setTitle(label){
 }
 async function prepareActor(k){
  place(k);
+ actor.style.animationDuration=k===0?'2.4s':'';
  actor.src=movies[k];
  if(actor.decode)await actor.decode().catch(()=>{});
 }
