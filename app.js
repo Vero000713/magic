@@ -340,7 +340,7 @@ function panel(x,y,w,h,r,a,b,edge){
  round(x,y,w,h,r);const grad=ctx.createLinearGradient(0,y,0,y+h);grad.addColorStop(0,a);grad.addColorStop(1,b);ctx.fillStyle=grad;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=edge;ctx.stroke();
 }
 function label(str,x,y,n,c){
- ctx.font='bold '+n+'px "Zhaoye Calligraphy",serif';ctx.textAlign='center';ctx.fillStyle=c;ctx.fillText(str,x,y)
+ ctx.font=n+'px "Zhaoye Calligraphy",serif';ctx.textAlign='center';ctx.fillStyle=c;ctx.fillText(str,x,y)
 }
 const wood=load('./assets/shop/wood.webp');
 wood.onload=render;
@@ -369,7 +369,7 @@ function layoutItems(){
 }
 layoutItems();
 function shopLabel(text,x,y,n,color){
- ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.font='bold '+n+'px "Zhaoye Calligraphy",serif';ctx.fillText(text,x,y);ctx.restore();
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.font=n+'px "Zhaoye Calligraphy",serif';ctx.fillText(text,x,y);ctx.restore();
 }
 // Both scenes use the same four cloth panels, rendered once at cover resolution.
 // Each cloth hangs from its own loops, with open space between panels.
@@ -407,7 +407,7 @@ function makeBanner(letter){
   outline(inset);b.strokeStyle=color;b.lineWidth=width;b.stroke();
  }
  b.textAlign='center';b.textBaseline='middle';
- b.font='bold 100px "Zhaoye Calligraphy",serif';
+ b.font='100px "Zhaoye Calligraphy",serif';
  b.fillStyle='#4e2716';b.fillText(letter,82,100,120);
  b.translate(82,178);
  b.strokeStyle='#ad7731';b.lineWidth=1.7;
@@ -1243,7 +1243,7 @@ function animateCover(art){
   c.globalAlpha=1/(12-i);
   c.drawImage(art,276+i,1628+i,360-2*i,66-2*i,276+i,1566+i,360-2*i,66-2*i);
  }
- c.textAlign='center';c.fillStyle='#ffda98';c.font='30px "Zhaoye Calligraphy",serif';
+ c.textAlign='center';c.fillStyle='#ffda98';c.font='33px "Zhaoye Calligraphy",serif';
  c.fillText('轻 触 画 面　 入 铺 寻 方',455,1610,307);
  const epoch=performance.now();
  let last=-100;
