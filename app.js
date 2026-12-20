@@ -283,7 +283,7 @@ async function reveal(){
  tips.hidden=true;again.hidden=true;saveImg.hidden=true;shareBtn.hidden=true;
  byId('replayFollow').hidden=true;
  scene.className='loading';
- setTitle('');dialog.textContent='可别把我变成妖怪！';
+ setTitle('服药中');dialog.textContent='可别把我变成妖怪！';
  // Decode both textures before use. The new character cannot flash through the closed doors.
  const nextReady=warm(characterAsset(i));
  const prepped=await Promise.race([stageWarm(),pause(8000).then(()=>null)]);
