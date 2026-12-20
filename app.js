@@ -33,15 +33,35 @@ function color(item){
  return item&&colors[item.g]&&colors[item.g][item.i]||palette[0];
 }
 function round(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath()}
+const recipeTray={left:630,top:866,cell:72,bottom:978};
 function slot(x,y,index){
- const width=65;
- ctx.fillStyle='#4d2c1c';ctx.font='bold 21px KaiTi,STKaiti,serif';ctx.textAlign='center';ctx.fillText(labels[index],x+width/2,y+22);
- round(x+3,y+31,width-6,58,8);ctx.fillStyle=recipe[index]?'#fff0d0':'#ead6b7';ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle='#a87c4d';ctx.stroke();
+ const center=x+recipeTray.cell/2;
+ shopLabel(labels[index],center,y+18,22,'#f7d69d');
  const item=recipe[index];
+ const ring=ctx.createLinearGradient(0,y+36,0,y+103);
+ ring.addColorStop(0,'#f4c881');
+ ring.addColorStop(.42,'#975c32');
+ ring.addColorStop(1,'#d8a46c');
+ ctx.beginPath();
+ ctx.arc(center,y+70,32,0,Math.PI*2);
+ ctx.fillStyle=ring;ctx.fill();
+ ctx.beginPath();
+ ctx.arc(center,y+70,28.5,0,Math.PI*2);
+ ctx.fillStyle=item?'#51351f':'#292018';ctx.fill();
+ ctx.lineWidth=1.2;ctx.strokeStyle='#160f09';ctx.stroke();
  if(item&&ready(item.image)){
-  const scale=Math.min(50/item.image.naturalWidth,49/item.image.naturalHeight),w=item.image.naturalWidth*scale,h=item.image.naturalHeight*scale;
-  paint(item.image,x+(width-w)/2,y+60-h/2,w,h);
- }else{ctx.font='36px serif';ctx.fillStyle='#c0a17d';ctx.fillText('+',x+width/2,y+73);}
+  const scale=Math.min(45/item.image.naturalWidth,44/item.image.naturalHeight);
+  const w=item.image.naturalWidth*scale,h=item.image.naturalHeight*scale;
+  paint(item.image,center-w/2,y+70-h/2,w,h);
+ }else{
+  ctx.beginPath();
+  for(let i=0;i<4;i++){
+   const angle=i*Math.PI/2;
+   ctx.ellipse(center+5*Math.cos(angle),y+70+5*Math.sin(angle),4,2.5,angle,0,Math.PI*2);
+   ctx.closePath();
+  }
+  ctx.strokeStyle='#98704b';ctx.stroke();
+ }
 }
 const water={x:994,y:468,rx:204,ry:31};
 const potRect={x:724,y:414,w:540,h:426};
@@ -615,10 +635,18 @@ function draw(now){
  }
  pool();
  if(stir){const q=Math.max(0,Math.min(1,(now-stir)/1900));mixPotion(q);if(q>=1){stir=0;reveal()}render()}
- panel(605,856,778,132,16,'#ffedcb','#e7c49a','#9f6639');
- labels.forEach((_,i)=>slot(691+i*65,873,i));
+ panel(605,856,778,132,23,'#5d3d27','#261b14','#d4a368');
+ round(611,862,766,120,19);
+ ctx.lineWidth=1.5;ctx.strokeStyle='#987048';ctx.stroke();
+ for(const x of [618,1369]){
+  for(const y of [871,973]){
+   ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);
+   ctx.fillStyle='#d9a76b';ctx.fill();
+  }
+ }
+ labels.forEach((_,i)=>slot(recipeTray.left+i*recipeTray.cell,recipeTray.top,i));
  const filled=recipe.every(Boolean);
- panel(1220,866,153,112,13,filled?'#69816a':'#827d65',filled?'#394f41':'#5f5c4c','#dfbc7b');
+ panel(1220,866,153,112,13,filled?'#b47739':'#6d523a',filled?'#75411f':'#49301f','#d6a166');
  paint(ladleSprite,1260,872,67,49);shopLabel('开始搅拌',1297,948,26,'#fff3ce');
  if(selected)ring();
  if(dragged){
@@ -687,8 +715,8 @@ canvas.addEventListener('pointerdown',e=>{
  // The previous pour has committed, so a new grab can interrupt the return.
  if(animation&&animation.landed)animation=null;
  const [x,y]=point(e);
- if(y>=866&&y<=978&&x>=691&&x<691+65*labels.length){
-  const g=Math.floor((x-691)/65);
+ if(y>=recipeTray.top&&y<=recipeTray.bottom&&x>=recipeTray.left&&x<recipeTray.left+recipeTray.cell*labels.length){
+  const g=Math.floor((x-recipeTray.left)/recipeTray.cell);
   announce(recipe[g]?labels[g]+' · '+recipe[g].name:'尚缺'+labels[g]+'材料');
   render();return;
  }
