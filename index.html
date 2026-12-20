@@ -250,8 +250,11 @@ button:focus{outline:2px solid #fff6cc}
 #stage{position:fixed;top:0;right:0;bottom:0;left:0;height:auto;width:auto;padding:0}
 #frame{height:100%;max-height:none}
 #scene.shown #dialog{bottom:23%}
+#safeAreaProbe{position:absolute;visibility:hidden;pointer-events:none;padding-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px);padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+#actions{top:calc(81.8% - var(--result-bottom-lift,0px))}
+#replayFollow{top:calc(89% - var(--result-bottom-lift,0px))}
 </style></head>
-<body><main id="stage"><div id="frame" class="landing">
+<body><main id="stage"><div id="safeAreaProbe" aria-hidden="true"></div><div id="frame" class="landing">
 <section id="home" aria-label="照夜作坊">
 <img style="visibility:hidden" id="coverArt" src="./assets/home.webp" fetchpriority="high" alt="照夜作坊 · 轻触画面，入铺寻方">
 <canvas id="coverMotion" width="910" height="1728" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></canvas>
