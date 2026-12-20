@@ -251,7 +251,37 @@ async function reveal(){
  scene.classList.add('shown');refreshActions();
  again.hidden=false;
 }
-again.onclick=()=>{stopLine();recipe.fill(null);afterglow=selected=null;scene.hidden=true;actor.removeAttribute('src');tips.hidden=false;saveImg.hidden=true;shareBtn.hidden=true;currentEnding=-1;render()};
+again.onclick=async()=>{
+ if(again.disabled)return;
+ const miniTool=window.xhs&&window.xhs.miniTool;
+ let followStatus;
+ if(miniTool&&typeof miniTool.getFollowStatus==='function'){
+  again.disabled=true;
+  try{
+   followStatus=await bridgeTimeout(miniTool.getFollowStatus());
+  }catch(error){
+   // A failed query provides no evidence that the player has not followed.
+  }finally{
+   again.disabled=false;
+  }
+ }
+ if(followStatus===0){
+  const prompt=byId('replayFollow');
+  if(typeof prompt.showModal==='function')prompt.showModal();
+  else announce('请点右上角「···」关注作者，重新进入后即可继续玩');
+  return;
+ }
+ stopLine();
+ recipe.fill(null);
+ afterglow=selected=null;
+ scene.hidden=true;
+ actor.removeAttribute('src');
+ tips.hidden=false;
+ saveImg.hidden=true;
+ shareBtn.hidden=true;
+ currentEnding=-1;
+ render();
+};
 function panel(x,y,w,h,r,a,b,edge){
  round(x,y,w,h,r);const grad=ctx.createLinearGradient(0,y,0,y+h);grad.addColorStop(0,a);grad.addColorStop(1,b);ctx.fillStyle=grad;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=edge;ctx.stroke();
 }
