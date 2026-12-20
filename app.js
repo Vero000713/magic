@@ -952,44 +952,8 @@ function hearth(t){
 }
 function inShop(){return home.hidden&&scene.hidden&&album.hidden&&!document.hidden&&scene.className!=='loading'}
 
-let stoveAudio;
-function updateStoveSound(active){
- if(!audio)return;
- if(active&&!stoveAudio){
-  const length=audio.sampleRate*6;
-  const buffer=audio.createBuffer(1,length,audio.sampleRate);
-  const samples=buffer.getChannelData(0);
-  let rumble=0,crackle=0;
-  const bubbles=Array.from({length:46},(_,i)=>({
-   start:Math.floor(Math.random()*length),pitch:100+Math.random()*220,
-   duration:.023+Math.random()*.079,volume:.07+Math.random()*.085
-  }));
-  for(let i=0;i<length;i++){
-   const noise=Math.random()*2-1;
-   rumble=.94*rumble+.06*noise;
-   crackle=Math.random()<.0007?.3*Math.random():crackle*.965;
-   samples[i]=rumble*.45+noise*(.035+crackle);
-  }
-  for(const bubble of bubbles){
-   for(let n=0;n<bubble.duration*audio.sampleRate;n++){
-    const t=n/audio.sampleRate,phase=t/bubble.duration;
-    samples[(bubble.start+n)%length]+=bubble.volume*Math.sin(Math.PI*phase)**2*
-     Math.sin(2*Math.PI*bubble.pitch*t*(1-.4*phase));
-   }
-  }
-  const source=audio.createBufferSource(),gain=audio.createGain();
-  source.buffer=buffer;source.loop=true;gain.gain.value=0;
-  source.connect(gain);gain.connect(audio.destination);source.start();
-  stoveAudio={gain,active:false};
- }
- if(stoveAudio&&stoveAudio.active!==active){
-  stoveAudio.active=active;
-  stoveAudio.gain.gain.setTargetAtTime(active?.32:0,audio.currentTime,.09);
- }
-}
 function ambience(){
  const active=inShop();
- updateStoveSound(active&&!muted);
  lamps.canvas.hidden=stoveLight.canvas.hidden=!active;
  if(active){
   const t=reducedMotion?0:performance.now()/1000;
