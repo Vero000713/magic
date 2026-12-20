@@ -194,6 +194,9 @@ const byId=id=>document.getElementById(id);
 const scene=byId('scene'),actor=byId('actor'),title=byId('title'),dialog=byId('dialog'),again=byId('again');
 const saveImg=byId('saveImg'),shareBtn=byId('shareBtn'),rewardBtn=byId('reward'),followBtn=byId('follow');
 let currentEnding=-1;
+// Keep in sync with the creator portal's release setting for this package.
+const rewardEnabledForRelease=true;
+let endingActionsRequest=0;
 const characterAsset=k=>k===5?'./assets/granny-atlas.webp':'./assets/hd/'+k+'.webp';
 function place(k){
  const [top,width]=[[20.21,69],[21.18,49],[21.18,63],[22.3,45],[20.21,58],[21.74,52],[23.27,42],[23.41,54],[22.71,46],[23.41,42],[22.43,46],[22.85,55],[22.99,50],[25.77,56],[22.3,47],[22.57,51],[22.71,42],[23.27,53],[22.71,42],[23.96,54],[25.49,40]][k];
@@ -280,7 +283,7 @@ async function reveal(){
  stopLine();
  const i=result();
  currentEnding=i;
- tips.hidden=true;again.hidden=true;saveImg.hidden=true;shareBtn.hidden=true;
+ tips.hidden=true;again.hidden=true;saveImg.hidden=true;shareBtn.hidden=true;rewardBtn.hidden=true;
  byId('replayFollow').hidden=true;
  scene.className='loading';
  setTitle('服药中');dialog.textContent='可别把我变成妖怪！';
@@ -333,6 +336,7 @@ again.onclick=async()=>{
  tips.hidden=false;
  saveImg.hidden=true;
  shareBtn.hidden=true;
+ rewardBtn.hidden=true;
  currentEnding=-1;
  render();
 };
@@ -963,7 +967,7 @@ async function shareCard(){
 async function rewardAuthor(){
  const miniTool=await getMiniToolForClient(9533,["rewardAuthor"]);
  if(!miniTool){announce("当前版本暂不支持赞赏");return false;}
- try{await miniTool.rewardAuthor();return true;}catch(e){
+ try{await nativeCall(miniTool,"rewardAuthor",{});return true;}catch(e){
   if(!/cancel|取消/i.test(String((e&&e.errMsg)||(e&&e.message)||e)))announce("暂时无法打开赞赏，请稍后再试");
   return false;
  }
@@ -1015,16 +1019,21 @@ followBtn.addEventListener("click",function(){
  announce("小红书内点右上角「···」，再点作者旁的「关注」");
 });
 
-// 仅在结局页提供作者入口。关注沿用小红书菜单引导。
+// Gift and share availability must not delay the core result actions.
 async function refreshActions(){
- followBtn.hidden=true;rewardBtn.hidden=true;
+ const request=++endingActionsRequest;
+ followBtn.hidden=true;
+ rewardBtn.hidden=true;
  saveImg.lastChild.textContent=window.xhs?"保存到相册":"下载图片";
  saveImg.hidden=false;
  byId("actions").hidden=false;
- const ending=currentEnding;
- const shareAvailable=await getMiniToolForClient(9530,["share"]);
- if(currentEnding===ending&&scene.classList.contains("shown"))shareBtn.hidden=!shareAvailable;
-
+ const [shareAvailable,rewardAvailable]=await Promise.all([
+  getMiniToolForClient(9530,["share"]),
+  rewardEnabledForRelease&&getMiniToolForClient(9533,["rewardAuthor"])
+ ]);
+ if(request!==endingActionsRequest||scene.hidden||!scene.classList.contains("shown"))return;
+ shareBtn.hidden=!shareAvailable;
+ rewardBtn.hidden=!rewardAvailable;
 }
 function bridgeTimeout(p){return Promise.race([p,pause(3500).then(function(){throw new Error('bridge timeout')})]);}
 async function containerSet(key,value){
