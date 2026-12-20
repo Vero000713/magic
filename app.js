@@ -5,7 +5,7 @@ const ctx = canvas.getContext('2d');
 if(!ctx){document.getElementById('bootStatus').textContent='当前设备无法开启作坊，请升级 App 后重试';throw new Error('Canvas 2D unavailable');}
 const help = document.getElementById('help');
 const notice = document.getElementById('notice');
-help.textContent='拖到缸口松手，或点材料再点缸口。点底栏查看材料。寿桃主年长，层糕主成年，芝麻饼主童年。';
+help.textContent='拖到药缸松手，或点材料再点药缸。点底栏查看材料。寿桃主年长，层糕主成年，芝麻饼主童年。';
 const W = 1670, H = 941;
 const labels = ['面色','瞳色','脸型','身形','年龄','性别','衣装','气质'];
 const recipe = Array(labels.length).fill(null);
@@ -20,7 +20,7 @@ function load(src){
  const img = new Image(); img.src = src; return img;
 }
 const background=load('./assets/shop/pot.webp');
-const titlePlaque=load('./assets/shop/title.webp'),categoryPlaque=load('./assets/shop/plaque.webp'),lanternSprite=load('./assets/shop/lantern.webp'),ladleSprite=load('./assets/shop/ladle.webp');
+const categoryPlaque=load('./assets/shop/plaque.webp'),lanternSprite=load('./assets/shop/lantern.webp'),ladleSprite=load('./assets/shop/ladle.webp');
 items.forEach(item=>{
  item.image = load(item.asset);
 
@@ -88,7 +88,13 @@ function pool(){
  }
  ctx.restore();
 }
-function overVat(x,y){return x>=721&&x<=1268&&y>=410&&y<=575}
+function overVat(x,y){
+ const {x:left,y:top,w,h}=potRect;
+ const dy=y-top;
+ // Allow a small finger margin at the rim and taper toward the foot.
+ const halfWidth=dy<90?250:dy<285?270:242;
+ return dy>=-6&&dy<=h&&Math.abs(x-left-w/2)<=halfWidth+8;
+}
 function ring(){ctx.save();ctx.beginPath();ctx.ellipse(water.x,water.y,water.rx+10,water.ry+6,0,0,Math.PI*2);ctx.shadowColor='#d5ecb4';ctx.shadowBlur=12;ctx.strokeStyle='#dbe8ae';ctx.lineWidth=3;ctx.stroke();ctx.restore()}
 function sprite(item,x,y,angle=0,scale=1){
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
@@ -325,12 +331,61 @@ layoutItems();
 function shopLabel(text,x,y,n,color){
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.font='bold '+n+'px KaiTi,STKaiti,"Noto Serif CJK SC",serif';ctx.fillText(text,x,y);ctx.restore();
 }
+// Both scenes use the same four cloth panels, rendered once at cover resolution.
+function makeBanners(){
+ const sheet=document.createElement('canvas');
+ sheet.width=760;sheet.height=216;
+ const b=sheet.getContext('2d');
+ function gradient(x,y,w,h,stops){
+  const g=b.createLinearGradient(x,y,x+w,y+h);
+  for(const [p,color] of stops)g.addColorStop(p,color);
+  return g;
+ }
+ b.shadowColor='#270900bf';b.shadowBlur=9;b.shadowOffsetY=6;
+ b.fillStyle=gradient(0,13,0,16,[[0,'#65311a'],[.24,'#f5b05d'],[.4,'#ad5924'],[1,'#421607']]);
+ b.fillRect(18,13,724,16);
+ for(const x of [18,742]){
+  b.beginPath();b.arc(x,21,11,0,7);b.fill();
+ }
+ for(let i=0;i<4;i++){
+  b.save();b.translate(125+170*i,0);b.rotate([.018,-.012,.014,-.015][i]);
+  const h=[184,195,193,185][i];
+  const silk=gradient(-79,0,158,0,[[0,'#56160d'],[.05,'#992919'],[.15,'#b44321'],[.24,'#902113'],[.47,'#b3371c'],[.71,'#9b2412'],[.89,'#be4620'],[1,'#651609']]);
+  b.fillStyle=silk;
+  for(const x of [-58,33]){
+   b.fillRect(x,9,25,42);
+   b.fillStyle='#e59c52';b.fillRect(x,11,25,3);b.fillStyle=silk;
+  }
+  function hem(d){
+   b.beginPath();b.moveTo(-78+d,34+d);b.quadraticCurveTo(0,40+d,78-d,34+d);
+   b.quadraticCurveTo(74-d,106,79-d,h-6-d);
+   b.bezierCurveTo(28,h+5-d,-24,h-11-d,-79+d,h-d);
+   b.quadraticCurveTo(-74+d,108,-78+d,34+d);b.closePath();
+  }
+  hem(0);b.fill();b.shadowColor='transparent';
+  b.clip();
+  b.fillStyle=gradient(0,35,0,h-35,[[0,'#ffb34c70'],[.05,'#48090468'],[.21,'#ffab481c'],[1,'#3b07053d']]);
+  b.fillRect(-80,32,160,h);
+  b.fillStyle='#ffdf8c12';
+  for(let y=36;y<h;y+=3)b.fillRect(-80,y,160,.8);
+  b.strokeStyle='#f7b75f';b.lineWidth=2.4;hem(6);b.stroke();
+  b.lineWidth=1;b.setLineDash([4,3]);hem(11);b.stroke();
+  b.textAlign='center';b.textBaseline='middle';
+  b.font='bold 109px KaiTi, STKaiti, "Noto Serif CJK SC", serif';
+  b.fillStyle=gradient(0,53,0,116,[[0,'#ffd278'],[.45,'#fff1b1'],[1,'#ffc065']]);
+  b.shadowColor='#431004';b.shadowOffsetY=3;b.shadowBlur=3;
+  b.fillText('照夜作坊'[i],0,(h+35)/2,119);
+  b.restore();
+ }
+ return sheet;
+}
+const banners=makeBanners();
 function cabinet(){
  ctx.setTransform(1,0,0,1,-594,540);
  ctx.fillStyle='#5c3824';ctx.fillRect(594,-540,800,1540);
  paint(wood,594,-540,800,1540);
- paint(titlePlaque,809,-530,370,111);
- shopLabel('照夜作坊',994,-477,47,'#4f2a19');
+ ctx.fillStyle='rgba(38,8,0,.16)';ctx.fillRect(594,-540,800,1540);
+ ctx.drawImage(banners,786,-539,416,118);
  tiers.forEach(function(t,g){
   const cx=X(t[0]),cy=Y(t[1]);paint(categoryPlaque,cx-57,cy,114,62);
   shopLabel(labels[g],cx,cy+43,24,recipe[g]?'#34634a':'#54301b');
@@ -407,7 +462,7 @@ music.volume=.45;
 const grannyVoice=new Audio('./assets/voice/5.mp3');grannyVoice.preload='auto';
 let endingVoice=null,endingVoiceId=-1,player=grannyVoice;
 function primeEndingVoice(id){if(endingVoiceId===id)return; endingVoiceId=id;endingVoice=new Audio('./assets/voice/'+id+'.mp3');endingVoice.preload='auto';}
-const nagVoice=new Audio();nagVoice.preload='auto';
+
 let activeLine=null;
 function stopLine(kind){
  if(!activeLine||(kind&&activeLine.kind!==kind))return;
@@ -421,14 +476,13 @@ function stopLine(kind){
 function sayLine(index,text,kind,manual=false){
  if(muted){if(manual)announce('请先开启左上角声音');return}
  if(document.hidden)return;
- const id=kind==='nag'?21+remarks.indexOf(text):index;
- if(kind==='nag'&&id<21)return;
+ const id=index;
  stopLine();
  const entry=activeLine={kind};
  const finish=()=>{if(activeLine===entry)stopLine()};
  const fail=()=>{if(activeLine!==entry)return;finish();if(manual)announce('语音未能播放，请再试一次')};
  try{
-  if(kind==='ending'){primeEndingVoice(id);player=endingVoice;}else if(kind==='sip'){player=grannyVoice;}else{player=nagVoice;player.src='./assets/voice/'+id+'.mp3';}
+  if(kind==='ending'){primeEndingVoice(id);player=endingVoice;}else{player=grannyVoice;}
   try{player.currentTime=0;}catch(error){}
   player.onplaying=()=>{
    if(activeLine!==entry)return;
@@ -684,7 +738,7 @@ window.addEventListener('resize',()=>{
 });
 const bootStatus=byId('bootStatus'),beginButton=byId('begin');
 let bootOK=false;
-Promise.race([Promise.all([background,wood,titlePlaque,categoryPlaque,lanternSprite,ladleSprite].concat(items.map(i=>i.image)).map(imageReady)),pause(9000).then(()=>{throw new Error('asset timeout')})]).then(()=>{
+Promise.race([Promise.all([background,wood,categoryPlaque,lanternSprite,ladleSprite].concat(items.map(i=>i.image)).map(imageReady)),pause(9000).then(()=>{throw new Error('asset timeout')})]).then(()=>{
  layoutItems();bootOK=true;beginButton.disabled=false;bootStatus.hidden=true;render();
 }).catch(()=>{bootStatus.textContent='作坊加载失败，请退出后重新打开';bootStatus.hidden=false;});
 
@@ -860,23 +914,6 @@ function ambience(){
  setTimeout(ambience,50);
 }
 if(!reducedMotion)ambience();else imageReady(lanternSprite).then(function(){lantern(142,3,0);lantern(659,3,0);}).catch(function(){});
-const nag=document.createElement('div');
-nag.id='nag';nag.hidden=true;canvas.after(nag);
-const remarks=['怎么还没配完？磨磨蹭蹭的！','唉……药都快熬干了！','可别把我变成妖怪！','挑仔细点，我就这一张脸！'];
-let line=0,nagTimer;
-function deferNag(ms=5000){
- stopLine("nag");clearTimeout(nagTimer);nag.hidden=true;nagTimer=setTimeout(promptGranny,ms);
-}
-function promptGranny(){
- if(!inShop()||!tutorial.hidden||!help.hidden||dragged||animation||stir||recipe.every(Boolean)){deferNag();return}
- nag.textContent=remarks[line++%remarks.length];nag.hidden=false;
- sayLine(5,nag.textContent,"nag");
- nagTimer=setTimeout(()=>deferNag(6500),4100);
-}
-window.addEventListener('pointerdown',()=>deferNag(),true);
-document.addEventListener('visibilitychange',()=>deferNag());
-deferNag();
-
 // Cover coordinates match the 910 × 1728 painting.
 function animateCover(art){
  if(home.hidden)return;
@@ -978,6 +1015,14 @@ function animateCover(art){
   }
   c.restore();
  }
+ // Continue the wooden wall behind the hanging cloth, above the mirror.
+ c.save();
+ c.beginPath();c.moveTo(0,148);c.lineTo(116,148);c.lineTo(155,101);
+ c.lineTo(751,101);c.lineTo(799,154);c.lineTo(910,154);
+ c.lineTo(910,277);c.lineTo(0,277);c.closePath();c.clip();
+ for(let i=0;i<7;i++)c.drawImage(art,476,1148,126,166,i*130,99,130,180);
+ c.restore();
+ c.drawImage(banners,75,56);
  // Feather the new instruction into the wood grain beneath it.
  for(let i=0;i<26;i++){
   c.globalAlpha=Math.min(1,i*i/360);
@@ -997,7 +1042,7 @@ function animateCover(art){
   if(now-last<30)return;
   last=now;
   const t=(now-epoch)/1000;
-  c.clearRect(0,0,910,1480);
+  c.clearRect(0,278,910,1202);
   if(!reducedMotion){light(t);steam(t);blink(t);page(t);}
  }
  tick(epoch);
