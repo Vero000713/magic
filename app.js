@@ -4,6 +4,7 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const help = document.getElementById('help');
 const notice = document.getElementById('notice');
+help.textContent='拖到缸口松手，或点材料再点缸口。寿桃主年长，层糕主成年，芝麻饼主童年。';
 const W = 1670, H = 941;
 const labels = ['面色','瞳色','脸型','身形','年龄','性别','衣装','气质'];
 const recipe = Array(labels.length).fill(null);
@@ -99,43 +100,76 @@ function sprite(item,x,y,angle=0,scale=1){
  paint(item.image,-item.w/2,-item.h/2,item.w,item.h);ctx.restore();
 }
 const cast=[
- ['天命公主','这回，总算没有白等。','紫晶映着玫瑰，层糕配粉袋。'],
- ['逍遥王爷','扇子给我，江湖我自己去闯。','蓝袋、湖蓝、葫芦瓶，再来一块层糕。'],
- ['冒牌公主','等等……怎么只换了条裙子。','粉袋遇上玫瑰，岁数可别选小了。'],
- ['蛤蟆公主','看什么？公主也得吃饭呀。','松绿的眼，薄荷的香。'],
- ['灵狐美人','嘘，尾巴的事可别说出去。','桂花香里藏着一粒红枸杞。'],
- ['试一口','可别把我变成妖怪！',''],
- ['普通小姐','眉眼倒是没变，白忙啦。','粉袋、层糕和茉莉。'],
- ['落魄格格','说好的绫罗绸缎，怎么还得自己缝？','玫瑰、层糕、粉袋，避开紫晶。'],
- ['乡下村姑','这胳膊，一口气能挑两桶水！','粉袋配桂花，来块层糕。'],
- ['小丫鬟','哎哟！茶可别洒了！','粉袋配寿桃，别放桃脂。'],
- ['采茶姑娘','别催，再摘一捧就回家。','粉袋、层糕和薰衣草。'],
- ['包子铺老板娘','头一笼出锅，谁要趁热尝尝？','芝麻饼配粉袋，闻闻桂花香。'],
- ['龅牙媒婆','来来来，我给你说门好亲事！','粉袋、芝麻饼，再添茉莉。'],
- ['小乞丐','碗倒是有了，饭呢？','蓝袋配层糕，挑细颈瓶或葫芦瓶。'],
- ['百岁老太','唉，这一锅又给我添了八十岁！','薰衣草、粉袋，再尝芝麻饼。'],
- ['奶娃娃','哇——我要回去！','寿桃遇上桃脂。'],
- ['光头姑娘','我的簪子……往哪儿插呀？','杏仁膏碰上菊花。'],
- ['大力壮汉','这口缸？一只手就够了！','蓝袋、层糕和方瓷瓶。'],
- ['淘气男孩','没偷吃！嘴上这点红是朱砂！','蓝袋配寿桃，别加桃脂。'],
- ['猪妖','嗝……还有一锅吗？','蓝袋配芝麻饼。'],
- ['蘑菇精','阿嚏！谁往我帽子上撒胡椒？','紫苏膏和黄芪片躲在伞下。']
+ ["天命公主","这回，总算没有白等。","成年粉袋，紫晶配玫瑰，桃脂添贵气。"],
+ ["逍遥王爷","扇子给我，江湖我自己去闯。","蓝袋配层糕，湖蓝、葫芦瓶添风度。"],
+ ["冒牌公主","等等……怎么只换了条裙子。","寿桃配玫瑰，想变公主却留住了老态。"],
+ ["蛤蟆公主","看什么？公主也得吃饭呀。","松绿眼、薄荷香，紫苏膏添妖气。"],
+ ["灵狐美人","嘘，尾巴的事可别说出去。","桂花与枸杞，配层糕、紫晶。"],
+ ["试一口","可别把我变成妖怪！",""],
+ ["普通小姐","眉眼倒是没变，白忙啦。","层糕、粉袋、茉莉，桃脂添素雅。"],
+ ["落魄格格","说好的绫罗绸缎，怎么还得自己缝？","粉袋配玫瑰，暖金与杏仁膏也有线索。"],
+ ["乡下村姑","这胳膊，一口气能挑两桶水！","寿桃或层糕、粉袋、方瓷瓶，桂花配黄芪。"],
+ ["小丫鬟","哎哟！茶可别洒了！","芝麻饼配粉袋，茉莉与甘草片。"],
+ ["采茶姑娘","别催，再摘一捧就回家。","粉袋、薰衣草、薄荷，松绿映茶山。"],
+ ["包子铺老板娘","头一笼出锅，谁要趁热尝尝？","年长或成年粉袋，桂花配甘草，方瓷瓶。"],
+ ["龅牙媒婆","来来来，我给你说门好亲事！","寿桃粉袋，暖金和紫苏膏，桂花枸杞。"],
+ ["小乞丐","碗倒是有了，饭呢？","芝麻饼、细颈瓶，薰衣草和黄芪片。"],
+ ["百岁老太","唉，这一锅又给我添了八十岁！","寿桃配粉袋，薰衣草、黄芪片添长寿。"],
+ ["奶娃娃","哇——我要回去！","芝麻饼才回童年，桃脂与葫芦瓶添圆润。"],
+ ["光头姑娘","我的簪子……往哪儿插呀？","层糕粉袋，杏仁膏配菊花，茉莉。"],
+ ["大力壮汉","这口缸？一只手就够了！","蓝袋配层糕，方瓷瓶、琥珀酒和黄芪片。"],
+ ["淘气男孩","没偷吃！嘴上这点红是朱砂！","芝麻饼配蓝袋，暖金、桃脂、薄荷。"],
+ ["猪妖","嗝……还有一锅吗？","琥珀酒、方瓷瓶、紫苏膏和甘草片。"],
+ ["蘑菇精","阿嚏！谁往我帽子上撒胡椒？","紫苏膏与黄芪片，松绿、薰衣草。"]
 ];
 const order=[0,6,7,2,8,9,10,11,12,13,14,15,16,1,17,18,3,19,4,20];
-function result(){
- const [skin,eye,face,shape,age,sex,flower,herb]=recipe.map(x=>x.i);
- if(sex&&flower===1&&eye===0&&age===1)return 0;
- if(!sex&&eye===1&&shape===1&&age===1)return 1;
- if(eye===2&&herb===0)return 3;
- if(flower===2&&herb===2)return 4;
- if(face===2&&herb===4)return 20;
- if(age===0&&face===1)return 15;
- if(face===0&&herb===3&&sex)return 16;
- if(skin===2&&herb===1&&age===2)return 19;
- if(!sex)return age===0?18:age===2?19:shape===2?17:13;
- if(age===0)return 9;
- return (age===1?[10,7,8,6]:[14,2,11,12])[flower];
+// 配方寓意：寿桃=年长、层糕=成年、芝麻饼=童年。蓝纹袋偏男性，粉纹袋偏女性；妖精及变身失败可突破性别。
+// 每行：角色、允许年龄、允许性别、理想材料（面色/瞳色/脸型/身形/衣装/气质）、平衡分。
+const endingRules=[
+ [0,[1],[1],[0,0,1,0,1,3],18.724], // 天命公主
+ [1,[0,1],[0],[1,1,0,1,1,3],-12.721], // 逍遥王爷
+ [2,[0],[0,1],[0,0,1,1,1,2],-10.401], // 冒牌公主
+ [3,[0,1,2],[0,1],[1,2,2,1,1,0],-12.373], // 蛤蟆公主
+ [4,[1],[0,1],[0,0,1,0,2,2],-6.261], // 灵狐美人
+ [6,[1],[1],[0,1,1,1,3,3],18.081], // 普通小姐
+ [7,[1,2],[1],[1,3,0,0,1,4],-1.581], // 落魄格格
+ [8,[0,1],[1],[2,3,0,2,2,4],12.949], // 乡下村姑
+ [9,[2],[1],[0,1,0,0,3,1],-1.501], // 小丫鬟
+ [10,[1,2],[1],[1,2,1,0,0,0],-1.902], // 采茶姑娘
+ [11,[0,1],[1],[2,3,1,2,2,1],12.116], // 包子铺老板娘
+ [12,[0],[1],[0,3,2,1,2,2],12.233], // 龅牙媒婆
+ [13,[2],[0,1],[2,1,2,0,0,4],-8.231], // 小乞丐
+ [14,[0],[1],[1,1,0,0,0,4],11.813], // 百岁老太
+ [15,[2],[0,1],[0,0,1,1,3,1],-7.971], // 奶娃娃
+ [16,[1],[1],[1,1,0,1,3,3],20.132], // 光头姑娘
+ [17,[0,1],[0],[2,3,0,2,2,4],-11.981], // 大力壮汉
+ [18,[2],[0],[0,3,1,1,2,0],-7.191], // 淘气男孩
+ [19,[0,1,2],[0,1],[2,3,2,2,2,1],-12.111], // 猪妖
+ [20,[0,1,2],[0,1],[1,2,2,0,0,4],-11.851], // 蘑菇精
+];
+function resolveRecipe(values){
+ const [skin,eye,face,shape,age,sex,flower,herb]=values;
+ const traits=[skin,eye,face,shape,flower,herb];
+ const weights=[2.13,3.27,3.59,3.91,5.17,4.43];
+ // 角色辨识度：稀有身份与妖精必须至少满足一种特色材料。
+ const signatures={
+  0:flower===1||eye===0, 3:eye===2||herb===0,
+  4:flower===2||herb===2, 16:face===0||herb===3,
+  19:shape===2||skin===2, 20:face===2||herb===4
+ };
+ let best=-Infinity,winner=-1;
+ for(const [id,ages,sexes,ideal,balance] of endingRules){
+  if(!ages.includes(age)||!sexes.includes(sex)||signatures[id]===false)continue;
+  let match=0,matched=0;
+  for(let k=0;k<6;k++)if(traits[k]===ideal[k]){match+=weights[k];matched++;}
+  // 完整命中角色的特色配方优先，其他组合按匹配分及固定平衡分排序。
+  const score=match+balance+(matched===6?100:0);
+  if(score>best){best=score;winner=id;}
+ }
+ if(winner<0)throw new Error('Unmatched recipe');
+ return winner;
 }
+function result(){return resolveRecipe(recipe.map(x=>x.i))}
 const byId=id=>document.getElementById(id);
 const scene=byId('scene'),actor=byId('actor'),title=byId('title'),dialog=byId('dialog'),again=byId('again');
 const saveImg=byId('saveImg'),shareBtn=byId('shareBtn'),rewardBtn=byId('reward'),followBtn=byId('follow');
@@ -166,7 +200,9 @@ function browse(){
  cell.onclick=()=>{
  for(const c of grid.children)c.classList.remove('active');
  cell.classList.add('active');
- detail.textContent=known?cast[i][0]+' · '+found[i].join('、'):'第 '+(j+1)+' 签 · '+cast[i][2];
+ const previous=known?found[i].map((name,g)=>items.find(o=>o.g===g&&o.name===name)?.i):-1;
+  const outdated=known&&(!Array.isArray(previous)||previous.some(n=>n===undefined)||resolveRecipe(previous)!==i);
+  detail.textContent=known?(outdated?cast[i][0]+' · 旧版配方已调整；新线索：'+cast[i][2]:cast[i][0]+' · '+found[i].join('、')):'第 '+(j+1)+' 签 · '+cast[i][2];
  };
  grid.append(cell);
  }
@@ -777,5 +813,6 @@ function promptGranny(){
 window.addEventListener('pointerdown',()=>deferNag(),true);
 document.addEventListener('visibilitychange',()=>deferNag());
 deferNag();
+
 
 
