@@ -394,7 +394,22 @@ function cabinet(){
   if(o===(dragged&&dragged.item)||o===(animation&&animation.item))continue;
   ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h-1,o.w*.33,2.5,0,0,7);ctx.fillStyle='rgba(47,12,3,.22)';ctx.fill();
  }
+ // Trace the cabinet's carved trim, keeping the shelves clear.
+ ctx.save();
+ ctx.lineWidth=2;ctx.strokeStyle='#e6a34a99';
+ for(const x of [606,1382]){
+  ctx.beginPath();ctx.moveTo(x,-357);ctx.lineTo(x,375);ctx.stroke();
+  for(const y of [-350,-112,118,348]){
+   ctx.save();ctx.translate(x,y);ctx.scale(x<994?1:-1,1);
+   ctx.beginPath();ctx.moveTo(0,15);
+   ctx.bezierCurveTo(4,-8,22,-11,27,0);
+   ctx.quadraticCurveTo(22,8,16,2);ctx.stroke();ctx.restore();
+  }
+ }
+ ctx.restore();
+ ctx.save();ctx.filter='contrast(1.13) saturate(1.1)';
  paint(background,potRect.x,potRect.y,potRect.w,potRect.h);
+ ctx.restore();
 }
 function spoon(){
  ctx.save();ctx.translate(1439,841);ctx.rotate(.72);ctx.lineCap='round';
@@ -892,28 +907,100 @@ function effectLayer(width,height,top,left){
  canvas.after(el);
  return el.getContext('2d');
 }
-const lamps=effectLayer(800,140,0,0),flames=effectLayer(225,53,1305,287);
-function lantern(x,top,angle){
- const c=lamps;c.save();c.translate(x,top);c.rotate(angle);
- if(ready(lanternSprite))c.drawImage(lanternSprite,-31,0,62,116);
+const lamps=effectLayer(800,152,0,0);
+const stoveLight=effectLayer(800,510,840,0);
+
+function warmGlow(c,x,y,rx,ry,color,strength){
+ c.save();
+ c.translate(x,y);c.scale(rx,ry);
+ const glow=c.createRadialGradient(0,0,0,0,0,1);
+ glow.addColorStop(0,color);glow.addColorStop(1,'transparent');
+ c.globalAlpha=strength;c.fillStyle=glow;c.fillRect(-1,-1,2,2);
  c.restore();
 }
+function lantern(x,angle){
+ lamps.save();lamps.translate(x,1);lamps.rotate(angle);
+ if(ready(lanternSprite))lamps.drawImage(lanternSprite,-38,0,76,141);
+ lamps.restore();
+}
 function hearth(t){
- const c=flames;c.clearRect(0,0,225,53);c.save();
- const grad=c.createRadialGradient(112,45,0,112,45,78);grad.addColorStop(0,'rgba(255,142,40,'+(.31+.05*Math.sin(t*6))+')');grad.addColorStop(1,'rgba(255,85,0,0)');c.fillStyle=grad;c.fillRect(0,0,225,53);
- for(let j=0;j<8;j++){const x=38+j*22,h=8+4*Math.sin(t*5+j);c.fillStyle='rgba(255,185,66,.32)';c.beginPath();c.moveTo(x-4,48);c.quadraticCurveTo(x-7,41,x,48-h);c.quadraticCurveTo(x+6,41,x+5,48);c.fill();}c.restore();
+ const c=stoveLight;
+ c.clearRect(0,0,800,510);
+ const flicker=.82+.1*Math.sin(7*t)+.08*Math.sin(17*t);
+ c.globalCompositeOperation='screen';
+ warmGlow(c,91+18*Math.sin(t*1.3),160,146,133,'#f7a147',.24*flicker);
+ warmGlow(c,440+15*Math.sin(t*1.6),487,296,37,'#fa721d',.36*flicker);
+ warmGlow(c,399,475,183,50,'#ff7819',.35*flicker);
+ warmGlow(c,363,330,170,108,'#d19559',.17*flicker);
+ for(let i=0;i<10;i++){
+  const x=318+i*18,base=497-5*Math.cos(i);
+  const height=9+18*Math.pow(.5+.5*Math.sin(t*(8+i*.17)+i*2.3),2);
+  const bend=8*Math.sin(t*6+i);
+  const flame=c.createLinearGradient(x,base-height,x,base);
+  flame.addColorStop(0,'#fb4f0900');flame.addColorStop(.42,'#ff6d1cc9');flame.addColorStop(1,'#ffd775');
+  c.fillStyle=flame;c.beginPath();c.moveTo(x-11,base);
+  c.bezierCurveTo(x-12,base-height*.54,x+bend,base-height*.57,x+bend,base-height);
+  c.bezierCurveTo(x+bend+4,base-height*.42,x+13,base-7,x+10,base);c.fill();
+ }
+ for(let i=0;i<45;i++){
+  const age=(i/45+t*.36)%1;
+  const x=399+Math.sin(i*2.4)*112+age*(36+23*Math.sin(t-age*5));
+  const y=161-age*140;
+  warmGlow(c,x,y,12+age*29,10+age*23,'#ffebd5',.16*Math.sin(Math.PI*age)*flicker);
+ }
+ c.globalCompositeOperation='source-over';
 }
 function inShop(){return home.hidden&&scene.hidden&&album.hidden&&!document.hidden&&scene.className!=='loading'}
-function ambience(){
- if(!inShop()||!ready(wood)){setTimeout(ambience,450);return}
- const t=performance.now()/1000;
- lamps.clearRect(0,0,800,140);
- lantern(142,3,.045*Math.sin(t*1.65));
- lantern(659,3,.045*Math.sin(t*1.39+1.3));
- hearth(t);
- setTimeout(ambience,50);
+
+let stoveAudio;
+function updateStoveSound(active){
+ if(!audio)return;
+ if(active&&!stoveAudio){
+  const length=audio.sampleRate*6;
+  const buffer=audio.createBuffer(1,length,audio.sampleRate);
+  const samples=buffer.getChannelData(0);
+  let rumble=0,crackle=0;
+  const bubbles=Array.from({length:46},(_,i)=>({
+   start:Math.floor(Math.random()*length),pitch:100+Math.random()*220,
+   duration:.023+Math.random()*.079,volume:.07+Math.random()*.085
+  }));
+  for(let i=0;i<length;i++){
+   const noise=Math.random()*2-1;
+   rumble=.94*rumble+.06*noise;
+   crackle=Math.random()<.0007?.3*Math.random():crackle*.965;
+   samples[i]=rumble*.45+noise*(.035+crackle);
+  }
+  for(const bubble of bubbles){
+   for(let n=0;n<bubble.duration*audio.sampleRate;n++){
+    const t=n/audio.sampleRate,phase=t/bubble.duration;
+    samples[(bubble.start+n)%length]+=bubble.volume*Math.sin(Math.PI*phase)**2*
+     Math.sin(2*Math.PI*bubble.pitch*t*(1-.4*phase));
+   }
+  }
+  const source=audio.createBufferSource(),gain=audio.createGain();
+  source.buffer=buffer;source.loop=true;gain.gain.value=0;
+  source.connect(gain);gain.connect(audio.destination);source.start();
+  stoveAudio={gain,active:false};
+ }
+ if(stoveAudio&&stoveAudio.active!==active){
+  stoveAudio.active=active;
+  stoveAudio.gain.gain.setTargetAtTime(active?.32:0,audio.currentTime,.09);
+ }
 }
-if(!reducedMotion)ambience();else imageReady(lanternSprite).then(function(){lantern(142,3,0);lantern(659,3,0);}).catch(function(){});
+function ambience(){
+ const active=inShop();
+ updateStoveSound(active&&!muted);
+ lamps.canvas.hidden=stoveLight.canvas.hidden=!active;
+ if(active){
+  const t=reducedMotion?0:performance.now()/1000;
+  lamps.clearRect(0,0,800,152);
+  lantern(142,.032*Math.sin(t*1.65));
+  lantern(659,.032*Math.sin(t*1.39));
+  hearth(t);
+ }
+ setTimeout(ambience,active&&!reducedMotion?40:100);
+}
+ambience();
 // Cover coordinates match the 910 × 1728 painting.
 function animateCover(art){
  if(home.hidden)return;
