@@ -808,7 +808,16 @@ async function souvenirDataUrl(){
 // 事件绑定
 saveImg.addEventListener("click",async function(){
  if(saveImg.disabled)return;saveImg.disabled=true;
- try{await saveToAlbum(await souvenirDataUrl());announce("已保存到手机相册");}catch(error){const msg=String((error&&error.errMsg)||(error&&error.message)||error||"");announce(/cancel|取消/i.test(msg)?"已取消保存":/permission|authorize|权限|授权|denied/i.test(msg)?"保存失败，请允许小红书访问相册": "保存失败："+(msg.slice(0,50)||"请稍后再试"));}finally{saveImg.disabled=false;}
+ try{
+  const image=await souvenirDataUrl();
+  if(window.xhs){
+   await saveToAlbum(image);announce("已保存到手机相册");
+  }else{
+   const link=document.createElement('a');
+   link.href=image;link.download='照夜作坊-变身留影.jpg';
+   document.body.append(link);link.click();link.remove();
+  }
+ }catch(error){const msg=String((error&&error.errMsg)||(error&&error.message)||error||"");announce(/cancel|取消/i.test(msg)?"已取消保存":/permission|authorize|权限|授权|denied/i.test(msg)?"保存失败，请允许小红书访问相册": "保存失败："+(msg.slice(0,50)||"请稍后再试"));}finally{saveImg.disabled=false;}
 });
 shareBtn.addEventListener("click",async function(){if(shareBtn.disabled)return;shareBtn.disabled=true;try{const ok=await shareCard();if(!ok)announce("分享暂不可用，请使用全屏容器");}finally{shareBtn.disabled=false;}});
 rewardBtn.addEventListener("click",async function(){
@@ -824,9 +833,11 @@ followBtn.addEventListener("click",function(){
 // 仅在结局页提供作者入口。关注沿用小红书菜单引导。
 async function refreshActions(){
  followBtn.hidden=true;rewardBtn.hidden=true;
- saveImg.hidden=!(await getMiniToolForClient(9420,["saveImageToPhotosAlbum"]));
+ saveImg.lastChild.textContent=window.xhs?"保存到相册":"下载图片";
+ saveImg.hidden=false;
+ byId("actions").hidden=false;
  shareBtn.hidden=!(await getMiniToolForClient(9530,["share"]));
- byId('actions').hidden=saveImg.hidden&&shareBtn.hidden;
+
 }
 function bridgeTimeout(p){return Promise.race([p,pause(3500).then(function(){throw new Error('bridge timeout')})]);}
 async function containerSet(key,value){
