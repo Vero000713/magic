@@ -318,6 +318,39 @@ button:focus{outline:2px solid #fff6cc}
 #rankSubmit{background:#785037;color:#fff6d9;border:1px solid #bb8d5a;border-radius:6px;padding:11px 6px;font-size:calc(var(--u)*3.6)}
 #rankSubmit:disabled{opacity:.55}
 #rankNotice{color:#85674f}
+
+/* Image button: no rectangular default browser focus ring on touch/click. */
+#frame #book:focus{outline:none;border:0;box-shadow:none}
+#frame #book:focus-visible{outline:none;filter:drop-shadow(0 0 4px #a87637) drop-shadow(0 2px 3px #33201780)}
+#frame #book{-webkit-tap-highlight-color:transparent}
+#actions #rankOpen{position:relative;inset:auto;top:auto;right:auto;bottom:auto;left:auto;flex:1;min-height:0;height:100%;padding:0;border:0;background:none;color:inherit;z-index:auto;font-size:calc(var(--u)*3.6);font-family:inherit;white-space:nowrap}
+#actions #again{flex:1}
+#actions #saveImg{flex:1}
+#actions #shareBtn,#actions #follow,#actions #reward{display:none!important}
+#rankPanel{z-index:30;top:3.5%;right:3%;bottom:4.5%;left:3%;inset:3.5% 3% 4.5%;padding:calc(var(--u)*4);border-radius:9px;background:linear-gradient(150deg,#fff0d3,#ead5aa 95%);border:5px solid #875333;box-shadow:0 6px 0 #513523,0 9px 0 #b58d64,0 13px 22px #20160f9c;gap:calc(var(--u)*2.1)}
+#frame #rankPanel .rankHeading{display:flex;align-items:center;gap:10px}
+#frame #rankPanel h2{font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif;font-weight:700;flex:1;text-align:center;color:#603b23;font-size:calc(var(--u)*5.5);padding-right:calc(var(--u)*8)}
+#rankClose{flex:none;min-width:44px;background:#875335;color:#fff3d5;border:1px solid #bb8d5a;font-size:calc(var(--u)*3.5)}
+.rankSummary{background:linear-gradient(110deg,#77472d,#9e6941);border:1px solid #b99765;border-radius:6px;padding:calc(var(--u)*3);color:#fff0cd}
+.rankSummary small{display:block;color:#f0d3a1;font-size:calc(var(--u)*3.1);margin-bottom:5px}
+#rankMine{font-size:calc(var(--u)*4.1);font-weight:600}
+.rankTableHead{display:grid;grid-template-columns:2.4em minmax(0,1fr) 3.5em;gap:6px;color:#785234;font-size:calc(var(--u)*3.4);font-weight:600;padding:4px}
+.rankTableHead span:last-child{text-align:right}
+#rankRows{background:#f7e5c6;border:1px solid #c2a67e;border-radius:5px;padding:0 4px}
+#rankRows:empty::after{content:"暂无可展示的成绩";display:block;text-align:center;color:#98775b;font-size:calc(var(--u)*3.6);padding-top:calc(var(--u)*12)}
+.rankRow{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:#573b26}
+.rankRow:nth-child(-n+3) .rankNumber{color:#a06330;font-weight:700}
+.rankUser{display:flex;align-items:center;gap:8px;min-width:0}
+.rankAvatar{display:grid;place-items:center;flex:none;width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;border:1px solid #a78556;background:#d8c6a2;color:#6b5033;font:600 calc(var(--u)*3.8) "Songti SC",serif}
+.rankRow:nth-child(2n) .rankAvatar{background:#c4cbb3;color:#4b5b44}
+.rankRow:nth-child(3n) .rankAvatar{background:#dfbca9;color:#87533c}
+.rankNick{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rankRow .rankScore{white-space:nowrap;text-align:right}
+.rankRow .rankUser span:last-child{text-align:left;font-variant-numeric:normal}
+.rankRow{grid-template-columns:2.4em minmax(0,1fr) 4em;padding:calc(var(--u)*2.4) 4px}
+.rankTableHead{grid-template-columns:2.4em minmax(0,1fr) 4em}
+#rankStatus,#rankNotice{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:#806348}
+#rankSubmit{font-weight:600;min-height:40px}
 </style></head>
 <body><main id="stage"><div id="frame" class="landing">
 <section id="home" aria-label="照夜作坊">
@@ -332,4 +365,4 @@ button:focus{outline:2px solid #fff6cc}
 <button id="shareBtn" hidden aria-label="分享"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19Q4 7 14 7V3l7 7-7 7v-4Q8 12 3 19Z"/></svg>分享</button>
 <button id="follow" hidden aria-label="关注作者"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20a7 6 0 0 1 14 0M19 7v6m-3-3h6"/></svg>关注</button>
 <button id="reward" hidden aria-label="赞赏作者"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v4H3zM5 14v7h14v-7M12 10v11M12 10C-3 7 9-3 12 10C27 7 15-3 12 10Z"/></svg>赞赏</button>
-<button id="again" hidden>再配一炉</button></div><p id="replayFollow" role="status" hidden>喜欢作坊？可点右上角「···」关注作者</p><div id="doors" aria-hidden="true"><i></i><i></i></div></section><section id="album" hidden aria-label="变身图鉴"><button id="albumClose" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="bookSpread"><h2>变身图鉴</h2><div id="count" aria-live="polite"></div><div id="progressTrack" role="progressbar" aria-label="图鉴收集进度" aria-valuemin="0" aria-valuemax="20"><i id="progressFill"></i></div><div id="grid"></div><div id="clue"><h3 id="detailTitle">变身图鉴</h3><p id="detail" aria-live="polite"></p><p id="save" hidden></p></div></div><button id="back">返回配药</button><button id="rankOpen" hidden aria-label="收集排行榜">排行榜</button><section id="rankPanel" hidden aria-label="收集排行榜"><button id="rankClose" aria-label="返回图鉴">返回</button><h2>收集排行榜</h2><p id="rankMine" role="status"></p><div id="rankRows" aria-live="polite"></div><p id="rankStatus" role="status"></p><button id="rankSubmit">提交我的收集成绩</button><p id="rankNotice">提交后，你的小红书昵称和收集数量将展示在公开榜单。</p></section></section></div></main><script defer src="./app.js"></script></body></html>
+<button id="rankOpen" hidden aria-label="收集排行榜"><span>排行榜</span></button><button id="again" hidden>再配一炉</button></div><p id="replayFollow" role="status" hidden>喜欢作坊？可点右上角「···」关注作者</p><div id="doors" aria-hidden="true"><i></i><i></i></div></section><section id="album" hidden aria-label="变身图鉴"><button id="albumClose" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="bookSpread"><h2>变身图鉴</h2><div id="count" aria-live="polite"></div><div id="progressTrack" role="progressbar" aria-label="图鉴收集进度" aria-valuemin="0" aria-valuemax="20"><i id="progressFill"></i></div><div id="grid"></div><div id="clue"><h3 id="detailTitle">变身图鉴</h3><p id="detail" aria-live="polite"></p><p id="save" hidden></p></div></div><button id="back">返回配药</button></section><section id="rankPanel" hidden aria-label="收集排行榜"><div class="rankHeading"><button id="rankClose" aria-label="关闭排行榜">返回</button><h2>收集排行榜</h2></div><div class="rankSummary"><small>我的收集</small><p id="rankMine" role="status"></p></div><div class="rankTableHead"><span>排名</span><span>玩家</span><span>收集数</span></div><div id="rankRows" aria-live="polite"></div><p id="rankStatus" role="status"></p><button id="rankSubmit">提交我的收集成绩</button><p id="rankNotice">提交后，你的小红书昵称和收集数量将展示在公开榜单。</p></section></div></main><script defer src="./app.js"></script></body></html>

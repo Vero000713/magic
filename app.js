@@ -333,16 +333,18 @@ function browse(){
  if(!rankReady)probeRank();
 }
 function closeAlbum(){
- byId('rankPanel').hidden=true;album.hidden=true;
- if(albumFocus&&albumFocus.isConnected)albumFocus.focus();
+ album.hidden=true;
+ if(albumFocus&&albumFocus.isConnected){albumFocus.focus();if(albumFocus.id==='book')albumFocus.blur();}
 }
 byId('book').onclick=browse;
 byId('back').onclick=byId('albumClose').onclick=closeAlbum;
-album.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!byId('rankPanel').hidden)byId('rankPanel').hidden=true;else closeAlbum()}});
+album.addEventListener('keydown',e=>{if(e.key==='Escape')closeAlbum()});
+function isWebPreview(){return !(window.xhs&&window.xhs.miniTool)}
 function hideRank(){
- rankReady=false;rankBridge=null;byId('rankOpen').hidden=true;byId('rankPanel').hidden=true;
+ rankReady=false;rankBridge=null;byId('rankOpen').hidden=!isWebPreview();byId('rankPanel').hidden=true;
 }
 async function probeRank(){
+ if(isWebPreview()){byId('rankOpen').hidden=false;return}
  if(rankBusy||rankReady)return;
  rankBusy=true;
  try{
@@ -362,24 +364,38 @@ async function readRankList(mt){
   }catch(e){if(!e||e.errCode!==2002||n===3)throw e;await pause(500*Math.pow(2,n))}
  }
 }
-function printRank(result){
+function drawRankRows(list){
  const rows=byId('rankRows');while(rows.firstChild)rows.removeChild(rows.firstChild);
- for(const v of result.list){
+ for(const v of list){
   if(!v||!Number.isFinite(v.rank)||!Number.isFinite(v.score))continue;
   const row=document.createElement('div');row.className='rankRow';
-  for(const value of [String(v.rank),v.nickname||'匿名玩家',String(v.score)+' / 20']){const span=document.createElement('span');span.textContent=value;row.appendChild(span)}
-  rows.appendChild(row);
+  const rank=document.createElement('span');rank.className='rankNumber';rank.textContent=String(v.rank);
+  const user=document.createElement('div');user.className='rankUser';
+  const name=typeof v.nickname==='string'&&v.nickname.trim()?v.nickname:'匿名玩家';
+  const avatar=document.createElement('span');avatar.className='rankAvatar';avatar.setAttribute('aria-hidden','true');avatar.textContent=Array.from(name)[0];
+  // Current official leaderboard schema only guarantees nickname. Never collect or store profile data.
+  const nickname=document.createElement('span');nickname.className='rankNick';nickname.textContent=name;
+  const score=document.createElement('span');score.className='rankScore';score.textContent=String(v.score)+' / 20';
+  user.append(avatar,nickname);row.append(rank,user,score);rows.appendChild(row);
  }
+}
+function printRank(result){
+ drawRankRows(result.list);
  const mine=result.mine;
- byId('rankMine').textContent='我的图鉴：'+countFound()+' / 20 · '+(mine.status==='EXACT'?'排名 '+mine.rank:mine.status==='OVER_LIMIT'?'排名 500+':'尚未上榜');
+ byId('rankMine').textContent=countFound()+' / 20 · '+(mine.status==='EXACT'?'排名 '+mine.rank:mine.status==='OVER_LIMIT'?'排名 500+':'尚未上榜');
  byId('rankStatus').textContent=result.list.length?'':'暂时还没有玩家上榜';
  byId('rankSubmit').disabled=countFound()===0;
 }
 async function showRank(force){
+ if(isWebPreview()){
+  byId('rankPanel').hidden=false;byId('rankMine').textContent=countFound()+' / 20 · 榜单预览';
+  drawRankRows([{rank:1,nickname:'示例玩家甲',score:20},{rank:2,nickname:'示例玩家乙',score:16},{rank:3,nickname:'示例玩家丙',score:12},{rank:4,nickname:'示例玩家丁',score:8},{rank:5,nickname:'示例玩家戊',score:5}]);byId('rankStatus').textContent='排版示例 · 非真实玩家及成绩';
+  byId('rankSubmit').disabled=true;byId('rankNotice').textContent='真实榜单仅在小红书容器内可用。';return;
+ }
  if(!rankReady||!rankBridge||rankBusy)return;
  const status=byId('rankStatus'),submit=byId('rankSubmit');
  byId('rankPanel').hidden=false;submit.disabled=true;
- byId('rankMine').textContent='我的图鉴：'+countFound()+' / 20';
+ byId('rankMine').textContent=countFound()+' / 20';
  if(!force&&rankCache&&Date.now()-rankCache.time<45000){printRank(rankCache);return}
  rankBusy=true;status.textContent='正在加载排行榜…';
  try{
@@ -393,6 +409,8 @@ async function showRank(force){
 }
 byId('rankOpen').onclick=()=>showRank(false);
 byId('rankClose').onclick=()=>{byId('rankPanel').hidden=true};
+byId('rankPanel').addEventListener('keydown',e=>{if(e.key==='Escape')byId('rankPanel').hidden=true});
+if(isWebPreview()&&/(?:^|[?&])preview=rank(?:&|$)/.test(location.search)){window.addEventListener('DOMContentLoaded',()=>showRank(false),{once:true});}
 byId('rankSubmit').onclick=async()=>{
  if(rankBusy||!rankReady||!rankBridge||!countFound())return;
  rankBusy=true;byId('rankSubmit').disabled=true;byId('rankStatus').textContent='正在提交成绩…';
@@ -1234,13 +1252,10 @@ async function refreshActions(){
  saveImg.lastChild.textContent="保存";
  saveImg.hidden=false;
  byId("actions").hidden=false;
- const [shareAvailable,rewardAvailable]=await Promise.all([
-  getMiniToolForClient(9530,["share"]),
-  rewardEnabledForRelease&&getMiniToolForClient(9533,["rewardAuthor"])
- ]);
- if(request!==endingActionsRequest||scene.hidden||!scene.classList.contains("shown"))return;
- shareBtn.hidden=!shareAvailable;
- rewardBtn.hidden=!rewardAvailable;
+ shareBtn.hidden=true;
+ rewardBtn.hidden=true;
+ byId('rankOpen').hidden=!(isWebPreview()||rankReady);
+ if(!rankReady&&!isWebPreview())probeRank();
 }
 function bridgeTimeout(p){return Promise.race([p,pause(3500).then(function(){throw new Error('bridge timeout')})]);}
 async function containerSet(key,value){
