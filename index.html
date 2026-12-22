@@ -247,6 +247,16 @@ button:focus{outline:2px solid #fff6cc}
 #frame{font-family:"Zhaoye Calligraphy",serif}
 #frame button,#frame p,#frame h1,#frame h2,#frame h3,#frame header,#frame [role="status"]{font-family:"Zhaoye Calligraphy",serif}
 #scene.shown #dialog{bottom:23%}
+/* Restored collector's book, with 20 distinct locked silhouettes. */
+#book{z-index:3;left:2.2%;bottom:11%;width:13%;height:5.1%;font-size:calc(var(--u)*3.5);border:2px solid #cb9c65;box-shadow:0 2px 5px #382210}
+#frame.landing #book{display:none}
+#actions #record{position:relative;left:auto;bottom:auto;width:auto;height:100%;border:0;border-radius:0;background:none;color:inherit;font-size:calc(var(--u)*3.6)}
+#actions #again{flex:1.65;white-space:nowrap}
+#album #grid button img{object-position:center center}
+#album #grid .locked img{filter:brightness(0);opacity:.88}
+#album #grid .locked .cardLabel{top:38%;color:#ffe0a2}
+#album #grid .known .cardLabel{font-size:calc(var(--u)*2.85)}
+#replayFollow{top:89.1%;font-size:calc(var(--u)*3.1);text-align:center}
 </style></head>
 <body><main id="stage"><div id="frame" class="landing">
 <section id="home" aria-label="照夜作坊">
@@ -257,8 +267,8 @@ button:focus{outline:2px solid #fff6cc}
 </section>
 <audio id="music" loop preload="metadata" src="./assets/music.mp3"></audio><button id="toggle" aria-label="关闭声音" aria-pressed="true" data-sound="on"><svg viewBox="0 0 32 32" aria-hidden="true"><g class="sound-note" fill="currentColor"><path d="M13 7.8L25 4v18.1a4.8 4.8 0 1 1-3-4.4V10l-6 1.9v13a4.8 4.8 0 1 1-3-4.4z"/></g><g class="sound-off" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7.5 7.5l17 17M24.5 7.5l-17 17"/></g></svg></button><canvas id="game" width="800" height="1540" aria-label="将货架上的材料拖到药缸，松手后自动倒入"></canvas><div id="tutorial" hidden aria-hidden="true"><p id="dragHint">按住材料，拖至药缸松手</p><div id="tutorialDemo"><img src="./assets/shop/0-0.webp" alt=""></div></div>
 <button id="tips" aria-label="玩法提示" aria-expanded="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f4cb85" d="M32 1Q38 9 49 7Q50 14 57 15Q55 25 63 32Q55 39 57 49Q49 50 49 57Q39 55 32 63Q25 55 15 57Q14 50 7 49Q9 39 1 32Q9 25 7 15Q14 14 15 7Q25 9 32 1"/><circle cx="32" cy="32" r="25" fill="#753025" stroke="#542418" stroke-width="2"/><circle cx="32" cy="32" r="22" fill="none" stroke="#dfab64"/><path d="M24 26C24 15 42 16 40 26C39 31 32 31 32 36" fill="none" stroke="#ffe6ad" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="44" r="3" fill="#ffe6ad"/></svg></button><div id="help" hidden>拖到药缸松手，或点材料再点药缸</div><div id="notice" role="status" hidden></div>
-<section id="scene" hidden><header>✦　照夜作坊　✦</header><h1 id="title"></h1><div id="shade"></div><div id="portrait"><canvas id="drinkPortrait" width="624" height="624" hidden aria-hidden="true"></canvas><img id="actor"></div><p id="dialog" ></p><div id="actions" role="group" aria-label="结局操作"><button id="saveImg" hidden ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 14v6h16v-6"/></svg>保存</button>
+<button id="book" aria-label="打开变身图鉴">图鉴</button><section id="scene" hidden><header>✦　照夜作坊　✦</header><h1 id="title"></h1><div id="shade"></div><div id="portrait"><canvas id="drinkPortrait" width="624" height="624" hidden aria-hidden="true"></canvas><img id="actor"></div><p id="dialog" ></p><div id="actions" role="group" aria-label="结局操作"><button id="saveImg" hidden ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 14v6h16v-6"/></svg>保存</button>
 <button id="shareBtn" hidden aria-label="分享"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19Q4 7 14 7V3l7 7-7 7v-4Q8 12 3 19Z"/></svg>分享</button>
 <button id="follow" hidden aria-label="关注作者"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20a7 6 0 0 1 14 0M19 7v6m-3-3h6"/></svg>关注</button>
 <button id="reward" hidden aria-label="赞赏作者"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v4H3zM5 14v7h14v-7M12 10v11M12 10C-3 7 9-3 12 10C27 7 15-3 12 10Z"/></svg>赞赏</button>
-<button id="again" hidden>再配一炉</button></div><p id="replayFollow" role="status" hidden>请点右上角「···」关注作者，重新进入后即可继续玩。</p><div id="doors" aria-hidden="true"><i></i><i></i></div></section></div></main><script defer src="./app.js"></script></body></html>
+<button id="record" aria-label="打开变身图鉴">图鉴</button><button id="again" hidden>再配一炉</button></div><p id="replayFollow" role="status" hidden>喜欢作坊？可点右上角「···」关注作者</p><div id="doors" aria-hidden="true"><i></i><i></i></div></section><section id="album" hidden aria-label="变身图鉴"><button id="albumClose" aria-label="返回"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>变身图鉴</h2><div id="count" aria-live="polite"></div><div id="progressTrack" role="progressbar" aria-label="图鉴收集进度" aria-valuemin="0" aria-valuemax="20"><i id="progressFill"></i></div><div id="grid"></div><div id="clue"><h3 id="detailTitle">变身图鉴</h3><p id="detail" aria-live="polite"></p><p id="save" hidden></p></div><button id="back">返回</button></section></div></main><script defer src="./app.js"></script></body></html>

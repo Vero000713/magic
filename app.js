@@ -198,6 +198,67 @@ let currentEnding=-1;
 const rewardEnabledForRelease=true;
 let endingActionsRequest=0;
 const characterAsset=k=>k===5?'./assets/granny-atlas.webp':'./assets/hd/'+k+'.webp';
+const album=byId('album'),grid=byId('grid'),detail=byId('detail');
+const albumOrder=endingRules.map(rule=>rule[0]);
+const albumKey='zhaoye.discoveries.11';
+let found={},albumSaved=false,albumRead=false,albumWrite=Promise.resolve(),albumFocus=null;
+function albumStatus(){
+ const status=byId('save');
+ status.hidden=albumSaved;
+ status.textContent=albumRead?'图鉴记录尚未确认保存':'当前环境记录仅本次有效';
+}
+function albumProgress(){
+ const count=albumOrder.filter(i=>Object.prototype.hasOwnProperty.call(found,i)).length;
+ byId('count').textContent='已收集 '+count+' / '+albumOrder.length;
+ byId('progressFill').style.width=(count/albumOrder.length*100)+'%';
+ byId('progressTrack').setAttribute('aria-valuenow',String(count));
+ albumStatus();
+}
+function remember(i){
+ if(!albumOrder.includes(i))return;
+ found[i]=recipe.map(o=>o.name);albumSaved=false;albumStatus();
+ albumWrite=albumWrite.then(async()=>{
+  await albumInit;
+  albumSaved=albumRead&&await containerSet(albumKey,found);
+  albumStatus();
+ }).catch(()=>{albumSaved=false;albumStatus()});
+}
+function buildAlbum(){
+ grid.replaceChildren();
+ for(const [j,i] of albumOrder.entries()){
+  const known=Object.prototype.hasOwnProperty.call(found,i),cell=document.createElement('button');
+  cell.type='button';cell.className=known?'known':'locked';
+  cell.setAttribute('aria-label',known?cast[i][0]:'未解锁角色 '+(j+1));
+  cell.setAttribute('aria-pressed','false');
+  const pic=document.createElement('img');pic.src='./portraits/'+i+'.webp';pic.alt='';pic.decoding='async';
+  const badge=document.createElement('span');badge.className='cardLabel';badge.textContent=known?cast[i][0]:'？';
+  cell.append(pic,badge);
+  cell.onclick=()=>{
+   for(const c of grid.children){c.classList.remove('active');c.setAttribute('aria-pressed','false')}
+   cell.classList.add('active');cell.setAttribute('aria-pressed','true');
+   byId('detailTitle').textContent=known?cast[i][0]:'尚未解锁';
+   const values=known?found[i].map((name,g)=>items.find(o=>o.g===g&&o.name===name)?.i):[];
+   const valid=known&&values.length===8&&values.every(Number.isInteger)&&resolveRecipe(values)===i;
+   detail.textContent=known?(valid?'曾用配方：'+found[i].join('、'):'旧版配方已调整；线索：'+cast[i][2]):'配出新的模样，即可点亮这张图鉴。';
+  };
+  grid.append(cell);
+ }
+ byId('detailTitle').textContent='变身图鉴';
+ detail.textContent='收集不同配方的变身结果，点亮二十种模样。';
+ albumProgress();
+}
+function browse(){
+ if(dragged||animation||stir||(!scene.hidden&&!scene.classList.contains('shown')))return;
+ albumFocus=document.activeElement;
+ help.hidden=true;dismissTutorial();
+ album.hidden=false;buildAlbum();
+ byId('albumClose').focus();
+}
+function closeAlbum(){album.hidden=true;if(albumFocus?.isConnected)albumFocus.focus();}
+byId('book').onclick=byId('record').onclick=browse;
+byId('back').onclick=byId('albumClose').onclick=closeAlbum;
+album.addEventListener('keydown',e=>{if(e.key==='Escape')closeAlbum()});
+
 function place(k){
  const [top,width]=[[20.21,69],[21.18,49],[21.18,63],[22.3,45],[20.21,58],[21.74,52],[23.27,42],[23.41,54],[22.71,46],[23.41,42],[22.43,46],[22.85,55],[22.99,50],[25.77,56],[22.3,47],[22.57,51],[22.71,42],[23.27,53],[22.71,42],[23.96,54],[25.49,40]][k];
  // 缩小所有角色约 15%，以每个角色原来的脚底位置为锚点，不让角色悬浮。
@@ -307,27 +368,13 @@ async function reveal(){
  await nextPaint();
  again.hidden=false;
  scene.className='opening shown';
+ remember(i);
  refreshActions();
  sound(true);sayLine(i,cast[i][1],'ending');
 }
-again.onclick=async()=>{
- if(again.disabled)return;
- const miniTool=window.xhs&&window.xhs.miniTool;
- let followStatus;
- if(miniTool&&typeof miniTool.getFollowStatus==='function'){
-  again.disabled=true;
-  try{
-   followStatus=await bridgeTimeout(miniTool.getFollowStatus());
-  }catch(error){
-   // A failed query provides no evidence that the player has not followed.
-  }finally{
-   again.disabled=false;
-  }
- }
- if(followStatus===0){
-  byId('replayFollow').hidden=false;
-  return;
- }
+// Official follow popup was retired 2026-11-30; no documented follow-state API.
+// Following is optional and handled by the container's native menu.
+again.onclick=()=>{
  stopLine();
  recipe.fill(null);
  afterglow=selected=null;
@@ -841,7 +888,7 @@ function hitTest(x,y){
 }
 canvas.addEventListener('pointerdown',e=>{
  help.hidden=true;tips.setAttribute('aria-expanded','false');
- if(!home.hidden||scene.className==='loading'||!scene.hidden||stir||dragged||e.pointerType==='mouse'&&e.button!==0)return;
+ if(!album.hidden||!home.hidden||scene.className==='loading'||!scene.hidden||stir||dragged||e.pointerType==='mouse'&&e.button!==0)return;
  if(animation&&!animation.landed)return;
  // The previous pour has committed, so a new grab can interrupt the return.
  if(animation&&animation.landed)animation=null;
@@ -1034,6 +1081,7 @@ followBtn.addEventListener("click",function(){
 async function refreshActions(){
  const request=++endingActionsRequest;
  followBtn.hidden=true;
+ byId('replayFollow').hidden=!(window.xhs&&window.xhs.miniTool);
  rewardBtn.hidden=true;
  saveImg.lastChild.textContent="保存";
  saveImg.hidden=false;
@@ -1052,10 +1100,34 @@ async function containerSet(key,value){
 }
 async function containerGet(key){
  const mt=await getMiniToolForClient(9460,['getStorage']);if(!mt)throw new Error('storage unavailable');
- const r=await bridgeTimeout(mt.getStorage({key:key}));if(!r||r.errMsg!=='getStorage:ok')throw new Error('storage read failed');return r.data==null?null:JSON.parse(r.data);
+ const r=await bridgeTimeout(mt.getStorage({key:key}));if(!r||r.errMsg!=='getStorage:ok')throw new Error('storage read failed');return r.data==null||r.data===''?null:JSON.parse(r.data);
 }
 const storageInit=(async function(){
  try{const m=await containerGet(muteKey);if(!muteChanged&&typeof m==='boolean'){muted=m;syncMusic();if(muted){music.pause();stopLine();}}}catch(error){}
+})();
+const albumInit=(async()=>{
+ try{
+  let prior;
+  try{prior=await containerGet(albumKey)}catch(error){
+   // Some clients return an error for missing keys; only a successful listing
+   // explicitly excluding this key allows a new album to be initialized.
+   const mt=await getMiniToolForClient(9460,['getStorageInfo']);
+   if(!mt)throw error;
+   const info=await bridgeTimeout(mt.getStorageInfo());
+   if(!info||info.errMsg!=='getStorageInfo:ok'||!Array.isArray(info.keys)||info.keys.includes(albumKey))throw error;
+   prior=null;
+  }
+  if(prior!==null&&(!prior||typeof prior!=='object'||Array.isArray(prior)))throw new Error('invalid album data');
+  const restored={};
+  for(const i of albumOrder){
+   const row=prior&&prior[i];
+   if(Array.isArray(row)&&row.length===8&&row.every(v=>typeof v==='string'))restored[i]=row;
+   else if(prior&&Object.prototype.hasOwnProperty.call(prior,i))throw new Error('invalid recipe data');
+  }
+  const pending=Object.keys(found).length>0;
+  found={...restored,...found};albumRead=true;albumSaved=!pending;
+ }catch(error){albumRead=false;albumSaved=false;}
+ if(!album.hidden)buildAlbum();else albumStatus();
 })();
 async function avoidNativeMenu(){
  try{
@@ -1121,7 +1193,7 @@ function hearth(t){
  }
  c.globalCompositeOperation='source-over';
 }
-function inShop(){return home.hidden&&scene.hidden&&!document.hidden&&scene.className!=='loading'}
+function inShop(){return album.hidden&&home.hidden&&scene.hidden&&!document.hidden&&scene.className!=='loading'}
 
 function ambience(){
  const active=inShop();
