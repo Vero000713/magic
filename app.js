@@ -216,13 +216,20 @@ const album=byId('album'),grid=byId('grid'),detail=byId('detail');
 const albumOrder=endingRules.map(rule=>rule[0]);
 const albumKey='zhaoye.discoveries.11';
 let found={},albumSaved=false,albumRead=false,albumWrite=Promise.resolve(),albumFocus=null;
+const cloudCollection='zhaoye_album_v1';
+const cloudPendingKey='zhaoye.album.cloud.pending.1';
+let cloudBridge=null,cloudRead=false,cloudKnown={},cloudPending={},cloudTimer=null,cloudBusy=false;
+let rankBridge=null,rankCache=null,rankBusy=false,rankReady=false;
+const countFound=()=>albumOrder.filter(i=>Object.prototype.hasOwnProperty.call(found,i)).length;
+const validRecord=row=>Array.isArray(row)&&row.length===8&&row.every(v=>typeof v==='string');
 function albumStatus(){
- const status=byId('save');
- status.hidden=albumSaved;
- status.textContent=albumRead?'图鉴记录尚未确认保存':'当前环境记录仅本次有效';
+ const status=byId('save'),count=countFound(),synced=cloudRead&&albumOrder.every(i=>!found[i]||cloudKnown[i]);
+ status.hidden=false;
+ status.textContent=synced?'图鉴已同步至账号':albumSaved?'图鉴已保存在本机':albumRead?'图鉴记录尚未确认保存':'当前环境仅保留本次收集记录';
+ if(!count&&cloudRead)status.textContent='同账号可恢复收集进度';
 }
 function albumProgress(){
- const count=albumOrder.filter(i=>Object.prototype.hasOwnProperty.call(found,i)).length;
+ const count=countFound();
  byId('count').textContent='已收集 '+count+' / '+albumOrder.length;
  byId('progressFill').style.width=(count/albumOrder.length*100)+'%';
  byId('progressTrack').setAttribute('aria-valuenow',String(count));
@@ -230,12 +237,69 @@ function albumProgress(){
 }
 function remember(i){
  if(!albumOrder.includes(i))return;
+ // Only unique characters count. Keep the first collected recipe for each.
+ if(found[i]){scheduleCloud();return;}
  found[i]=recipe.map(o=>o.name);albumSaved=false;albumStatus();
  albumWrite=albumWrite.then(async()=>{
   await albumInit;
   albumSaved=albumRead&&await containerSet(albumKey,found);
-  albumStatus();
+  albumStatus();scheduleCloud();
  }).catch(()=>{albumSaved=false;albumStatus()});
+}
+async function readCloudRecords(mt){
+ const restore={},seen={};let cursor=null,pages=0;
+ do{
+  const payload={collection:cloudCollection,limit:20};if(cursor)payload.cursor=cursor;
+  const r=await bridgeTimeout(mt.queryCloudStorage(payload));
+  if(!r||!Array.isArray(r.items))throw new Error('cloud read failed');
+  for(const row of r.items){
+   const c=row&&row.content;
+   if(c&&c.v===1&&albumOrder.includes(c.ending)&&validRecord(c.recipe)&&!restore[c.ending])restore[c.ending]=c.recipe;
+  }
+  cursor=r.nextCursor||null;
+  if(cursor&&(seen[cursor]||++pages>100))throw new Error('cloud paging incomplete');
+  if(r.hasMore===true&&!cursor)throw new Error('cloud paging incomplete');
+  if(cursor)seen[cursor]=true;
+ }while(cursor);
+ return restore;
+}
+function absorbCloud(records){
+ for(const i of albumOrder){if(records[i]){cloudKnown[i]=true;delete cloudPending[i];if(!found[i])found[i]=records[i]}}
+}
+async function persistPending(){if(albumRead)await containerSet(cloudPendingKey,cloudPending)}
+function scheduleCloud(){
+ if(!cloudRead||!cloudBridge)return;
+ clearTimeout(cloudTimer);cloudTimer=setTimeout(syncCloud,1200);
+}
+async function syncCloud(){
+ if(cloudBusy||!cloudRead||!cloudBridge)return;
+ const ids=albumOrder.filter(i=>found[i]&&!cloudKnown[i]&&!cloudPending[i]);
+ if(!ids.length){albumStatus();return}
+ cloudBusy=true;
+ try{
+  const items=ids.map(i=>({content:{v:1,ending:i,recipe:found[i]}}));
+  // Record outstanding writes before dispatch; unconfirmed writes are never blindly replayed.
+  ids.forEach(i=>cloudPending[i]=true);await persistPending();
+  const r=await bridgeTimeout(cloudBridge.addCloudStorage({collection:cloudCollection,items:items}));
+  if(!r||!Array.isArray(r.data)||r.data.length!==ids.length)throw new Error('cloud result unknown');
+  r.data.forEach((row,j)=>{const i=ids[j];if(row&&row.status==='SUCCESS'){cloudKnown[i]=true;delete cloudPending[i]}else if(row&&row.status==='FAILED'){delete cloudPending[i]}});
+  if(ids.some(i=>cloudPending[i]))absorbCloud(await readCloudRecords(cloudBridge));
+ }catch(e){
+  if(e&&[1001,1002,1003,1006,10001,10003,2008,2009].includes(e.errCode))ids.forEach(i=>delete cloudPending[i]);
+  if(e&&e.errCode===1006){cloudRead=false;cloudBridge=null}
+  else if(cloudBridge){try{absorbCloud(await readCloudRecords(cloudBridge))}catch(error){}}
+ }finally{cloudBusy=false;await persistPending();albumStatus()}
+}
+async function initCloud(){
+ try{
+  cloudBridge=await getMiniToolForClient(9510,['queryCloudStorage','addCloudStorage']);
+  if(!cloudBridge)return;
+  try{const pending=await containerGet(cloudPendingKey);if(pending&&typeof pending==='object')for(const i of albumOrder)if(pending[i]===true)cloudPending[i]=true}catch(e){}
+  const records=await readCloudRecords(cloudBridge);
+  absorbCloud(records);cloudRead=true;
+  if(albumRead)albumSaved=await containerSet(albumKey,found);
+  await persistPending();scheduleCloud();
+ }catch(e){cloudRead=false;cloudBridge=null}
 }
 function buildAlbum(){
  grid.replaceChildren();
@@ -261,27 +325,86 @@ function buildAlbum(){
  detail.textContent='收集不同配方的变身结果，点亮二十种模样。';
  albumProgress();
 }
-let albumClosing=false,albumTimer;
 function browse(){
- if(!album.hidden||dragged||animation||stir||(!scene.hidden&&!scene.classList.contains('shown')))return;
- albumFocus=document.activeElement;
- help.hidden=true;dismissTutorial();albumClosing=false;
- buildAlbum();album.classList.remove('opening','closing');album.hidden=false;
- // Restart the cover movement on every opening, including the first.
- if(!reducedMotion){void album.offsetWidth;album.classList.add('opening');clearTimeout(albumTimer);albumTimer=setTimeout(()=>album.classList.remove('opening'),620);}
- byId('albumClose').focus();
+ if(!album.hidden||!home.hidden||!scene.hidden||dragged||animation||stir)return;
+ albumFocus=document.activeElement;help.hidden=true;dismissTutorial();
+ buildAlbum();album.hidden=false;byId('albumClose').focus();
+ // Retry the optional ability probe only after a user opens the album.
+ if(!rankReady)probeRank();
 }
 function closeAlbum(){
- if(album.hidden||albumClosing)return;
- albumClosing=true;clearTimeout(albumTimer);
- album.classList.remove('opening');
- const finish=()=>{album.hidden=true;album.classList.remove('closing');albumClosing=false;if(albumFocus?.isConnected)albumFocus.focus();};
- if(reducedMotion){finish();return}
- album.classList.add('closing');albumTimer=setTimeout(finish,390);
+ byId('rankPanel').hidden=true;album.hidden=true;
+ if(albumFocus&&albumFocus.isConnected)albumFocus.focus();
 }
-byId('book').onclick=byId('record').onclick=browse;
+byId('book').onclick=browse;
 byId('back').onclick=byId('albumClose').onclick=closeAlbum;
-album.addEventListener('keydown',e=>{if(e.key==='Escape')closeAlbum()});
+album.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!byId('rankPanel').hidden)byId('rankPanel').hidden=true;else closeAlbum()}});
+function hideRank(){
+ rankReady=false;rankBridge=null;byId('rankOpen').hidden=true;byId('rankPanel').hidden=true;
+}
+async function probeRank(){
+ if(rankBusy||rankReady)return;
+ rankBusy=true;
+ try{
+  const mt=await getMiniToolForClient(9510,['getMyRank','getRankList','submitScore']);
+  if(!mt)return;
+  const mine=await bridgeTimeout(mt.getMyRank({board:1,period:'all'}));
+  if(!mine||!['EXACT','OVER_LIMIT','NO_SCORE','NOT_PARTICIPATING'].includes(mine.status))return;
+  rankBridge=mt;rankReady=true;byId('rankOpen').hidden=false;
+ }catch(e){hideRank()}finally{rankBusy=false}
+}
+async function readRankList(mt){
+ for(let n=0;n<4;n++){
+  try{
+   const list=await bridgeTimeout(mt.getRankList({board:1,period:'all'}));
+   if(!list||!Array.isArray(list.data))throw new Error('rank list invalid');
+   return list.data;
+  }catch(e){if(!e||e.errCode!==2002||n===3)throw e;await pause(500*Math.pow(2,n))}
+ }
+}
+function printRank(result){
+ const rows=byId('rankRows');while(rows.firstChild)rows.removeChild(rows.firstChild);
+ for(const v of result.list){
+  if(!v||!Number.isFinite(v.rank)||!Number.isFinite(v.score))continue;
+  const row=document.createElement('div');row.className='rankRow';
+  for(const value of [String(v.rank),v.nickname||'匿名玩家',String(v.score)+' / 20']){const span=document.createElement('span');span.textContent=value;row.appendChild(span)}
+  rows.appendChild(row);
+ }
+ const mine=result.mine;
+ byId('rankMine').textContent='我的图鉴：'+countFound()+' / 20 · '+(mine.status==='EXACT'?'排名 '+mine.rank:mine.status==='OVER_LIMIT'?'排名 500+':'尚未上榜');
+ byId('rankStatus').textContent=result.list.length?'':'暂时还没有玩家上榜';
+ byId('rankSubmit').disabled=countFound()===0;
+}
+async function showRank(force){
+ if(!rankReady||!rankBridge||rankBusy)return;
+ const status=byId('rankStatus'),submit=byId('rankSubmit');
+ byId('rankPanel').hidden=false;submit.disabled=true;
+ byId('rankMine').textContent='我的图鉴：'+countFound()+' / 20';
+ if(!force&&rankCache&&Date.now()-rankCache.time<45000){printRank(rankCache);return}
+ rankBusy=true;status.textContent='正在加载排行榜…';
+ try{
+  const [list,mine]=await Promise.all([readRankList(rankBridge),bridgeTimeout(rankBridge.getMyRank({board:1,period:'all'}))]);
+  if(!mine||!['EXACT','OVER_LIMIT','NO_SCORE','NOT_PARTICIPATING'].includes(mine.status))throw new Error('rank status invalid');
+  rankCache={list,mine,time:Date.now()};printRank(rankCache);
+ }catch(e){
+  if(e&&e.errCode===1005)hideRank();
+  else{status.textContent='排行榜暂未加载，请稍后重试';submit.disabled=countFound()===0}
+ }finally{rankBusy=false}
+}
+byId('rankOpen').onclick=()=>showRank(false);
+byId('rankClose').onclick=()=>{byId('rankPanel').hidden=true};
+byId('rankSubmit').onclick=async()=>{
+ if(rankBusy||!rankReady||!rankBridge||!countFound())return;
+ rankBusy=true;byId('rankSubmit').disabled=true;byId('rankStatus').textContent='正在提交成绩…';
+ let ok=false;
+ try{
+  const r=await bridgeTimeout(rankBridge.submitScore({board:1,score:countFound()}));
+  if(!r||!Number.isFinite(r.score))throw new Error('score result invalid');
+  ok=true;rankCache=null;
+ }catch(e){if(e&&e.errCode===1005)hideRank();else byId('rankStatus').textContent='成绩未确认提交，请稍后重试'}
+ finally{rankBusy=false;byId('rankSubmit').disabled=countFound()===0}
+ if(ok&&!byId('rankPanel').hidden)showRank(true);
+};
 
 function place(k){
  const [top,width]=[[20.21,69],[21.18,49],[21.18,63],[22.3,45],[20.21,58],[21.74,52],[23.27,42],[23.41,54],[22.71,46],[23.41,42],[22.43,46],[22.85,55],[22.99,50],[25.77,56],[22.3,47],[22.57,51],[22.71,42],[23.27,53],[22.71,42],[23.96,54],[25.49,40]][k];
@@ -1153,6 +1276,9 @@ const albumInit=(async()=>{
   found={...restored,...found};albumRead=true;albumSaved=!pending;
  }catch(error){albumRead=false;albumSaved=false;}
  if(!album.hidden)buildAlbum();else albumStatus();
+ await initCloud();
+ if(!album.hidden)buildAlbum();else albumStatus();
+ probeRank();
 })();
 // All scenes share one reserved top area; native coordinates are already relative to the viewport.
 let nativeLayoutRequest=0;
