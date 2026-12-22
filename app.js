@@ -16,8 +16,22 @@ let selected = null, dragged = null, animation = null, afterglow = null, frame =
 let stir=0;
 const tips=document.querySelector('#tips');
 tips.onclick=()=>{help.hidden=!help.hidden;tips.setAttribute('aria-expanded',String(!help.hidden))};
+// Give the cover priority; the shelf artwork starts after the first cover paint.
+const coverArt=byIdEarly('coverArt');
+function byIdEarly(id){return document.getElementById(id)}
+let startShopAssets;
+const shopStart=new Promise(resolve=>{startShopAssets=resolve});
+const releaseShop=()=>requestAnimationFrame(()=>requestAnimationFrame(startShopAssets));
+if(coverArt.complete)releaseShop();else{
+ coverArt.addEventListener('load',releaseShop,{once:true});
+ coverArt.addEventListener('error',releaseShop,{once:true});
+}
+setTimeout(startShopAssets,1400);
 function load(src){
- const img = new Image(); img.src = src; return img;
+ const img=new Image();
+ if(src.startsWith('./assets/shop/'))shopStart.then(()=>{img.src=src});
+ else img.src=src;
+ return img;
 }
 const background=load('./assets/shop/pot.webp');
 const categoryPlaque=load('./assets/shop/plaque.webp'),lanternSprite=load('./assets/shop/lantern.webp'),ladleSprite=load('./assets/shop/ladle.webp');
@@ -247,14 +261,24 @@ function buildAlbum(){
  detail.textContent='收集不同配方的变身结果，点亮二十种模样。';
  albumProgress();
 }
+let albumClosing=false,albumTimer;
 function browse(){
- if(dragged||animation||stir||(!scene.hidden&&!scene.classList.contains('shown')))return;
+ if(!album.hidden||dragged||animation||stir||(!scene.hidden&&!scene.classList.contains('shown')))return;
  albumFocus=document.activeElement;
- help.hidden=true;dismissTutorial();
- album.hidden=false;buildAlbum();
+ help.hidden=true;dismissTutorial();albumClosing=false;
+ buildAlbum();album.classList.remove('opening','closing');album.hidden=false;
+ // Restart the cover movement on every opening, including the first.
+ if(!reducedMotion){void album.offsetWidth;album.classList.add('opening');clearTimeout(albumTimer);albumTimer=setTimeout(()=>album.classList.remove('opening'),620);}
  byId('albumClose').focus();
 }
-function closeAlbum(){album.hidden=true;if(albumFocus?.isConnected)albumFocus.focus();}
+function closeAlbum(){
+ if(album.hidden||albumClosing)return;
+ albumClosing=true;clearTimeout(albumTimer);
+ album.classList.remove('opening');
+ const finish=()=>{album.hidden=true;album.classList.remove('closing');albumClosing=false;if(albumFocus?.isConnected)albumFocus.focus();};
+ if(reducedMotion){finish();return}
+ album.classList.add('closing');albumTimer=setTimeout(finish,390);
+}
 byId('book').onclick=byId('record').onclick=browse;
 byId('back').onclick=byId('albumClose').onclick=closeAlbum;
 album.addEventListener('keydown',e=>{if(e.key==='Escape')closeAlbum()});
@@ -648,7 +672,7 @@ let audio,muted=false;
 const music=document.getElementById('music'),toggle=document.getElementById('toggle');
 music.volume=.45;
 // Local Chinese voice tracks 0–20 match cast indices. Tracks 21–25 are idle remarks.
-const grannyVoice=new Audio('./assets/voice/5.mp3');grannyVoice.preload='auto';
+const grannyVoice=new Audio();grannyVoice.preload='none';grannyVoice.src='./assets/voice/5.mp3';
 let endingVoice=null,endingVoiceId=-1,player=grannyVoice;
 function primeEndingVoice(id){if(endingVoiceId===id)return; endingVoiceId=id;endingVoice=new Audio('./assets/voice/'+id+'.mp3');endingVoice.preload='auto';}
 
@@ -708,7 +732,7 @@ frameEl.addEventListener('pointerdown',function(){
 function enterWorkshop(){
  home.hidden=true;
  if(!tutorialDismissed)tutorial.hidden=false;
- stageWarm();
+ stageWarm();grannyVoice.preload='auto';
  frameEl.classList.remove('landing');
  for(const el of [tips,canvas])el.inert=false;
 }
@@ -762,7 +786,6 @@ window.addEventListener('pagehide',()=>music.pause());
 window.addEventListener('pageshow',playMusic);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else playMusic()});
 syncMusic();
-playMusic();
 function sound(final=false){
  if(!audio||muted)return;
  const now=audio.currentTime;
@@ -945,8 +968,10 @@ window.addEventListener('resize',()=>{
 });
 const bootStatus=byId('bootStatus'),beginButton=byId('begin');
 let bootOK=false;
-Promise.race([Promise.all([background,wood,categoryPlaque,lanternSprite,ladleSprite].concat(items.map(i=>i.image)).map(imageReady)),pause(9000).then(()=>{throw new Error('asset timeout')})]).then(()=>{
+shopStart.then(()=>Promise.race([Promise.all([background,wood,categoryPlaque,lanternSprite,ladleSprite].concat(items.map(i=>i.image)).map(imageReady)),pause(14000).then(()=>{throw new Error('asset timeout')})])).then(()=>{
  layoutItems();bootOK=true;beginButton.disabled=false;bootStatus.hidden=true;render();
+ // Keep music at the home screen where autoplay is allowed, but do not compete with first-paint artwork.
+ playMusic();
 }).catch(()=>{bootStatus.textContent='作坊加载失败，请退出后重新打开';bootStatus.hidden=false;});
 
 render();
@@ -1129,20 +1154,34 @@ const albumInit=(async()=>{
  }catch(error){albumRead=false;albumSaved=false;}
  if(!album.hidden)buildAlbum();else albumStatus();
 })();
+// All scenes share one reserved top area; native coordinates are already relative to the viewport.
+let nativeLayoutRequest=0;
+function applyNativeTop(info){
+ if(!info)return false;
+ const b=info.menuButtons||{},c=b.capsule;
+ const visible=r=>r&&r.width>0&&r.height>0&&Number.isFinite(r.bottom);
+ const rects=visible(c)?[c]:[b.back,b.me,b.share].filter(visible);
+ const safeTop=Number(info.safeArea?.top);
+ const statusTop=Math.max(0,(Number(info.statusBarHeight)||0)-(Number(info.screenTop)||0));
+ if(!Number.isFinite(safeTop)&&!Number.isFinite(Number(info.statusBarHeight))&&!rects.length)return false;
+ const top=rects.reduce((max,r)=>Math.max(max,r.bottom),Number.isFinite(safeTop)?safeTop:statusTop);
+ document.documentElement.style.setProperty('--native-top',Math.ceil(Math.max(0,top)+8)+'px');
+ fitFrame();return true;
+}
 async function avoidNativeMenu(){
+ const request=++nativeLayoutRequest;
+ const isNative=!!(window.xhs&&window.xhs.miniTool);
+ if(isNative&&!document.documentElement.style.getPropertyValue('--native-top')){if(!applyNativeTop(window.xhs.launchOptions?.miniToolEnv?.windowInfo)){document.documentElement.style.setProperty('--native-top','64px');fitFrame();}}
  try{
   const mt=await getMiniToolForClient(9490,['getWindowInfo']);if(!mt)return;
-  const info=await bridgeTimeout(mt.getWindowInfo());if(!info||!info.menuButtons)return;
-  const b=info.menuButtons,c=b.capsule;
-  const rects=c&&c.width>0&&c.height>0?[c]:[b.back,b.me,b.share].filter(function(r){return r&&r.width>0&&r.height>0;});
-  const fr=frameEl.getBoundingClientRect(),tr=tips.getBoundingClientRect();
-  if(rects.some(function(r){return r.right>tr.left&&r.left<tr.right&&r.bottom>tr.top&&r.top<tr.bottom;})){
-   const bottom=Math.max.apply(null,rects.map(function(r){return r.bottom;}));
-   tips.style.top=Math.max(5,bottom-fr.top+5)+'px';help.style.top=Math.max(36,bottom-fr.top+tr.height+10)+'px';
-  }
+  const info=await bridgeTimeout(mt.getWindowInfo());if(!info||request!==nativeLayoutRequest)return;
+  applyNativeTop(info);
  }catch(error){}
 }
-window.addEventListener('load',function(){setTimeout(stageWarm,250);avoidNativeMenu();},{once:true});
+avoidNativeMenu();
+let nativeResizeTimer;
+window.addEventListener('resize',()=>{clearTimeout(nativeResizeTimer);nativeResizeTimer=setTimeout(avoidNativeMenu,160)});
+window.addEventListener('load',()=>{if(window.xhs&&window.xhs.miniTool)avoidNativeMenu()},{once:true});
 
 // Two small transparent canvases keep idle animation separate from the shelves.
 function effectLayer(width,height,top,left){
@@ -1337,7 +1376,7 @@ function animateCover(art){
  function tick(now){
   if(home.hidden)return;
   if(!reducedMotion)requestAnimationFrame(tick);
-  if(now-last<30)return;
+  if(now-last<42||document.hidden)return;
   last=now;
   const t=(now-epoch)/1000;
   c.clearRect(0,0,910,1480);
@@ -1348,4 +1387,9 @@ function animateCover(art){
  tick(epoch);
  art.style.visibility='visible';
 }
-Promise.all([imageReady(byId('coverArt')),Promise.race([fontReady,pause(900)])]).then(()=>animateCover(byId('coverArt'))).catch(()=>{byId('coverArt').style.visibility='visible'});
+imageReady(byId('coverArt')).then(()=>{
+ byId('coverArt').style.visibility='visible';
+ // Motion is progressive enhancement: first paint never waits for the decorative font.
+ return Promise.race([fontReady,pause(900)]);
+}).then(()=>animateCover(byId('coverArt'))).catch(()=>{byId('coverArt').style.visibility='visible'});
+
