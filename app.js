@@ -245,7 +245,7 @@ function remember(i){
  if(!albumOrder.includes(i))return;
  // Only unique characters count. Keep the first collected recipe for each.
  if(found[i]){scheduleCloud();return;}
- found[i]=recipe.map(o=>o.name);albumSaved=false;albumStatus();
+ found[i]=recipe.map(o=>o.name);albumSaved=false;albumStatus();scheduleRankSubmit();
  albumWrite=albumWrite.then(async()=>{
   await albumInit;
   albumSaved=albumRead&&await containerSet(albumKey,found);
@@ -358,8 +358,34 @@ async function probeRank(){
   if(!mt)return;
   const mine=await bridgeTimeout(mt.getMyRank({board:1,period:'all'}));
   if(!mine||!['EXACT','OVER_LIMIT','NO_SCORE','NOT_PARTICIPATING'].includes(mine.status))return;
-  rankBridge=mt;rankReady=true;byId('rankOpen').hidden=false;
+  rankBridge=mt;rankReady=true;byId('rankOpen').hidden=false;scheduleRankSubmit();
  }catch(e){hideRank()}finally{rankBusy=false}
+}
+let rankSubmitTimer=null,rankSubmitInFlight=false,rankSubmittedScore=0;
+function scheduleRankSubmit(){
+ if(isWebPreview()||!countFound())return;
+ clearTimeout(rankSubmitTimer);
+ rankSubmitTimer=setTimeout(submitRankAutomatically,700);
+}
+async function submitRankAutomatically(){
+ if(isWebPreview()||rankSubmitInFlight||!countFound())return;
+ if(!rankReady||!rankBridge){probeRank();return;}
+ const score=countFound();
+ if(score<=rankSubmittedScore)return;
+ rankSubmitInFlight=true;
+ try{
+  const r=await bridgeTimeout(rankBridge.submitScore({board:1,score:score}));
+  if(!r||!Number.isFinite(r.score))throw new Error('rank submit result invalid');
+  rankSubmittedScore=Math.max(rankSubmittedScore,r.score);
+  rankCache=null;
+  if(!byId('rankPanel').hidden)showRank(true);
+ }catch(e){
+  if(e&&e.errCode===1005)hideRank();
+  else byId('rankStatus').textContent='收集进度暂未同步；重新进入游戏后会自动补交';
+ }finally{
+  rankSubmitInFlight=false;
+  if(countFound()>rankSubmittedScore)scheduleRankSubmit();
+ }
 }
 async function readRankList(mt){
  for(let n=0;n<4;n++){
@@ -417,18 +443,7 @@ byId('rankOpen').onclick=()=>showRank(false);
 byId('rankClose').onclick=()=>{byId('rankPanel').hidden=true};
 byId('rankPanel').addEventListener('keydown',e=>{if(e.key==='Escape')byId('rankPanel').hidden=true});
 if(isWebPreview()&&/(?:^|[?&])preview=rank(?:&|$)/.test(location.search)){window.addEventListener('DOMContentLoaded',()=>showRank(false),{once:true});}
-byId('rankSubmit').onclick=async()=>{
- if(rankBusy||!rankReady||!rankBridge||!countFound())return;
- rankBusy=true;byId('rankSubmit').disabled=true;byId('rankStatus').textContent='正在提交成绩…';
- let ok=false;
- try{
-  const r=await bridgeTimeout(rankBridge.submitScore({board:1,score:countFound()}));
-  if(!r||!Number.isFinite(r.score))throw new Error('score result invalid');
-  ok=true;rankCache=null;
- }catch(e){if(e&&e.errCode===1005)hideRank();else byId('rankStatus').textContent='成绩未确认提交，请稍后重试'}
- finally{rankBusy=false;byId('rankSubmit').disabled=countFound()===0}
- if(ok&&!byId('rankPanel').hidden)showRank(true);
-};
+// 成绩由图鉴解锁自动提交，不提供手动提交入口。
 
 function place(k){
  const [top,width]=[[20.21,69],[21.18,49],[21.18,63],[22.3,45],[20.21,58],[21.74,52],[23.27,42],[23.41,54],[22.71,46],[23.41,42],[22.43,46],[22.85,55],[22.99,50],[25.77,56],[22.3,47],[22.57,51],[22.71,42],[23.27,53],[22.71,42],[23.96,54],[25.49,40]][k];
@@ -1300,6 +1315,8 @@ const albumInit=(async()=>{
  await initCloud();
  if(!album.hidden)buildAlbum();else albumStatus();
  probeRank();
+ await new Promise(resolve=>setTimeout(resolve,0));
+ scheduleRankSubmit();
 })();
 // All scenes share one reserved top area; native coordinates are already relative to the viewport.
 let nativeLayoutRequest=0;
